@@ -36,6 +36,8 @@ small{color:#b3c8dc}
 .userRow small{display:block;margin-top:6px}
 .item{padding:9px 0;border-bottom:1px solid #34506c}
 .refresh{width:100%;margin-top:10px}
+.demoNumber{background:#0d2036;border:1px dashed #f4b83e;border-radius:9px;padding:12px;margin:10px 0;text-align:center}
+.demoNumber strong{display:block;font-size:22px;color:#39e58c;margin-top:5px;letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -93,15 +95,23 @@ small{color:#b3c8dc}
   </section>
 
   <section id="wallet" class="card hidden">
-    <h3>💰 Deposit</h3>
-    <p class="notice"> 01880890459 রকেট টাকা পাঠানোর নাম্বার দিন ।</p>
-    <input id="dep" type="number" placeholder="পরিমাণ">500
-    <button onclick="deposit()"> Deposit</button>
+    <h3>💰 Demo Deposit</h3>
+    <label for="dep">ডেমো পরিমাণ</label>
+    <input id="dep" type="number" placeholder="পরিমাণ লিখুন" min="10" max="00">
+    <div class="demoNumber">
+      <small>Rocket নম্বর — শুধু ডেমো প্রদর্শন</small>
+      <strong>01880890459</strong>
+    </div>
+    <p class="notice">সতর্কতা: এটি একটি আসল সাইট। এই নম্বরে  টাকা পাঠাবেন । বাস্তব ডিপোজিট বা পেমেন্ট গ্রহণ করা হয় ।</p>
+    <label for="transactionId"> Transaction ID</label>
+    <input id="transactionId" type="text" placeholder="Transaction ID লিখুন ()" maxlength="80">
+    <button onclick="deposit()"> জমার অনুরোধ</button>
+    <p class="notice">জমার অনুরোধটি শুধু এই ব্রাউজার সেশনের ইতিহাসে দেখাবে; ব্যালেন্সে বাস্তব টাকা যোগ হবে ।</p>
   </section>
 
   <section id="withdraw" class="card hidden">
     <h3>💸 Demo Withdraw</h3>
-    <p class="notice">এটি । এটা বাস্তব টাকা পাঠানো হয় ।</p>
+    <p class="notice">এটি শুধু ভার্চুয়াল ডেমো। বাস্তব টাকা পাঠানো বা উত্তোলন হয় না।</p>
     <input id="wd" type="number" placeholder="পরিমাণ">
     <button onclick="withdraw()">Demo Withdraw</button>
   </section>
@@ -143,7 +153,7 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const el = id => document.getElementById(id);
 
-let balance = 00;
+let balance = 10000;
 let running = false;
 let multiplier = 1;
 let timer = null;
@@ -212,7 +222,7 @@ async function ensureUserProfile(user) {
     await ref.set({
       phone: "+" + digits,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      demoBalance: 000
+      demoBalance: 10000
     });
   }
 }
@@ -297,19 +307,15 @@ async function loadUsers() {
       const data = doc.data();
       const row = document.createElement("div");
       row.className = "userRow";
-
       const title = document.createElement("strong");
       title.textContent = (index + 1) + ". " + (data.phone || "নম্বর নেই");
-
       const bal = document.createElement("small");
       bal.textContent = "প্রাথমিক ভার্চুয়াল ব্যালেন্স: ৳ " +
         Number(data.demoBalance || 0).toLocaleString("en-US");
-
       const date = document.createElement("small");
       date.textContent = "নিবন্ধন: " + (data.createdAt && data.createdAt.toDate
         ? data.createdAt.toDate().toLocaleString("bn-BD")
         : "তারিখ পাওয়া যায়নি");
-
       row.append(title, bal, date);
       el("userList").appendChild(row);
     });
@@ -342,20 +348,23 @@ function log(t) {
 
 function deposit() {
   const n = Number(el("dep").value);
+  const transactionId = el("transactionId").value.trim();
   if (!Number.isFinite(n) || n < 10 || n > 10000) {
-    return alert("০০ টাকা লিখুন।");
+    return alert("১০ থেকে ১০,০০০ টাকার মধ্যে ডেমো পরিমাণ লিখুন।");
   }
-  balance += n;
-  update();
-  log("Demo Deposit +" + money(n));
+  if (!transactionId) {
+    return alert("ডেমো Transaction ID লিখুন।");
+  }
+  log("Demo Deposit Request — পরিমাণ: " + money(n) + " | Demo Transaction ID: " + transactionId);
   el("dep").value = "";
-  alert("ভার্চুয়াল টাকা যোগ হয়েছে।");
+  el("transactionId").value = "";
+  alert("ডেমো অনুরোধটি ইতিহাসে যোগ হয়েছে। কোনো বাস্তব পেমেন্ট বা ব্যালেন্স পরিবর্তন হয়নি।");
 }
 
 function withdraw() {
   const n = Number(el("wd").value);
   if (!Number.isFinite(n) || n < 10 || n > balance) {
-    return alert("সঠিক পরিমাণ লিখুন।");
+    return alert("সঠিক ভার্চুয়াল পরিমাণ লিখুন।");
   }
   balance -= n;
   update();
@@ -377,7 +386,7 @@ function start() {
   running = true;
   multiplier = 1;
   el("cash").disabled = false;
-  el("status").textContent = "বিমান উড়ছে!";
+  el("status").textContent = "গেম চলছে";
   el("msg").textContent = "";
   el("multi").textContent = "1.00x";
   el("plane").style.left = "10%";
@@ -391,12 +400,11 @@ function start() {
     el("multi").textContent = multiplier.toFixed(2) + "x";
     el("plane").style.left = Math.min(10 + multiplier * 10, 78) + "%";
     el("plane").style.bottom = Math.min(25 + multiplier * 12, 170) + "px";
-
     if (multiplier >= crash) {
       clearInterval(timer);
       running = false;
       el("cash").disabled = true;
-      el("status").textContent = "বিমান উড়ে গেছে!";
+      el("status").textContent = "রাউন্ড শেষ";
       el("msg").textContent = "এই রাউন্ডে ভার্চুয়াল কয়েন হারিয়েছো।";
       log("Crash — হারানো " + money(currentBet));
     }
@@ -419,4 +427,4 @@ function cashout() {
 update();
 </script>
 </body>
- </html>
+      </html>
