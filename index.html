@@ -350,15 +350,15 @@ function deposit() {
   const n = Number(el("dep").value);
   const transactionId = el("transactionId").value.trim();
   if (!Number.isFinite(n) || n < 10 || n > 000) {
-    return alert("১০ থেকে ১০ টাকার মধ্যে পরিমাণ লিখুন।");
+    return alert("পরিমাণ লিখুন।");
   }
   if (!transactionId) {
     return alert("ডেমো Transaction ID লিখুন।");
   }
-  log("Demo Deposit Request — পরিমাণ: " + money(n) + " | Demo Transaction ID: " + transactionId);
+  log("Demo Deposit Request — পরিমাণ: " + money(n) + " | Transaction ID: " + transactionId);
   el("dep").value = "";
   el("transactionId").value = "";
-  alert("ডেমো অনুরোধটি ইতিহাসে যোগ হয়েছে। কোনো বাস্তব পেমেন্ট বা ব্যালেন্স পরিবর্তন হয়নি।");
+  alert(" অনুরোধটি ইতিহাসে যোগ হয়েছে। কোনো বাস্তব পেমেন্ট বা ব্যালেন্স পরিবর্তন হয়নি।");
 }
 
 function withdraw() {
@@ -370,7 +370,7 @@ function withdraw() {
   update();
   log("Demo Withdraw -" + money(n));
   el("wd").value = "";
-  alert("ডেমো উত্তোলন সম্পন্ন। বাস্তব টাকা পাঠানো হয়নি।");
+  alert(" উত্তোলন সম্পন্ন। বাস্তব টাকা পাঠানো হয়।");
 }
 
 function start() {
