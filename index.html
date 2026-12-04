@@ -13,7 +13,7 @@ body{margin:0;background:#071426;color:white;font-family:Arial;padding:14px}
 header{text-align:center;padding:14px;color:#39e58c;font-size:28px;font-weight:bold}
 .card{background:#172d48;padding:16px;border-radius:13px;margin:12px 0}
 .balance{text-align:center;font-size:27px;color:#39e58c;font-weight:bold}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 button{border:0;border-radius:9px;padding:13px;background:#20c978;color:#062316;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.5}
 nav button{background:#294461;color:white}
@@ -27,7 +27,7 @@ input{width:100%;padding:13px;margin:8px 0;background:#071426;border:1px solid #
 .cash{background:#f4b83e}
 small{color:#b3c8dc}
 .hidden{display:none!important}
-.item{padding:9px 0;border-bottom:1px solid #34506c}
+.item{padding:9px 0;border-bottom:1px solid #34506c;overflow-wrap:anywhere}
 .notice{font-size:12px;color:#ffc96b;line-height:1.6}
 #login{max-width:450px;margin:30px auto}
 #login h2{text-align:center;color:#39e58c}
@@ -35,14 +35,17 @@ small{color:#b3c8dc}
 #loginMsg{color:#ffc96b;line-height:1.5;overflow-wrap:anywhere}
 .logout{background:#d94b4b;color:white;width:100%;margin-top:10px}
 .linkbtn{background:#294461;color:white;width:100%;margin-top:8px}
+.adminBtn{background:#f4b83e;color:#172d48}
+.stat{font-size:27px;color:#39e58c;font-weight:bold}
+.userRow{background:#0d2036;padding:12px;border-radius:9px;margin:9px 0;overflow-wrap:anywhere}
+.userRow small{display:block;margin-top:6px}
+.refresh{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
 
-<!-- LOGIN AND REGISTRATION -->
 <div id="login" class="card">
 <h2>✈ BDT AVIATOR</h2>
-
 <div id="loginForm">
 <p style="text-align:center">ফোন নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন</p>
 <input id="phone" type="tel" placeholder="মোবাইল নম্বর: 01XXXXXXXXX">
@@ -59,18 +62,16 @@ small{color:#b3c8dc}
 <button onclick="registerUser()">অ্যাকাউন্ট তৈরি করুন</button>
 <button class="linkbtn" onclick="showLogin()">লগইন পেজে ফিরে যান</button>
 </div>
-
 <p id="loginMsg"></p>
 <p class="notice">DEMO ONLY — ফোন নম্বর যাচাই করা হয় না।</p>
 </div>
 
-<!-- MAIN APP -->
 <div class="app hidden" id="mainApp">
 <header>✈ BDT AVIATOR</header>
 
 <div class="card">
 <small>ভার্চুয়াল ব্যালেন্স</small>
-<div class="balance" id="balance">৳ 10,000</div>
+<div class="balance" id="balance">৳ 10,000.00</div>
 <small id="userPhone"></small>
 <button class="logout" onclick="logout()">লগআউট</button>
 </div>
@@ -79,6 +80,7 @@ small{color:#b3c8dc}
 <button onclick="page('game')" id="ngame" class="active">গেম</button>
 <button onclick="page('wallet')" id="nwallet">Deposit</button>
 <button onclick="page('withdraw')" id="nwithdraw">Withdraw</button>
+<button id="adminNav" class="adminBtn hidden" onclick="page('admin')">Admin</button>
 </nav>
 
 <section id="game" class="card">
@@ -106,11 +108,20 @@ small{color:#b3c8dc}
 
 <section id="withdraw" class="card hidden">
 <h3>💸 Demo Withdraw</h3>
-<small>শুধু ডেমো যোগাযোগের তথ্য; কোনো বাস্তব টাকা পাঠানো হয় না।</small>
-<div class="item">Rocket Demo: 01880890459</div>
+<small>শুধু ডেমো। কোনো বাস্তব টাকা পাঠানো হয় না।</small>
 <label>পরিমাণ (ভার্চুয়াল টাকা)</label>
 <input id="wd" type="number" placeholder="যেমন 500">
 <button onclick="withdraw()">Demo Withdraw</button>
+</section>
+
+<section id="admin" class="card hidden">
+<h3>🛡 Admin Dashboard</h3>
+<p>মোট ইউজার প্রোফাইল</p>
+<div class="stat" id="totalUsers">0</div>
+<p>ইউজার তালিকা</p>
+<div id="userList">তথ্য লোড হচ্ছে...</div>
+<button class="refresh" onclick="loadUsers()">তালিকা রিফ্রেশ</button>
+<p class="notice">এখানে Firestore-এ সংরক্ষিত ইউজার প্রোফাইল দেখা যায়। এটি Firebase Authentication-এর সব অ্যাকাউন্টের পূর্ণ তালিকা নয়।</p>
 </section>
 
 <div class="card">
@@ -125,6 +136,7 @@ DEMO ONLY • কোনো বাস্তব টাকা জমা বা উ�
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -139,6 +151,7 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
+const db=firebase.firestore();
 const el=id=>document.getElementById(id);
 
 function normalizePhone(value){
@@ -149,14 +162,11 @@ function normalizePhone(value){
  return null;
 }
 
-/* ফোন নম্বরকে Firebase লগইন আইডি বানানো */
 function phoneEmail(phone){
  return phone.replace(/\D/g,"")+"@bdtaviator.app";
 }
 
-function message(t){
- el("loginMsg").textContent=t;
-}
+function message(t){el("loginMsg").textContent=t}
 
 function showRegister(){
  el("loginForm").classList.add("hidden");
@@ -170,7 +180,6 @@ function showLogin(){
  message("");
 }
 
-/* নতুন অ্যাকাউন্ট */
 async function registerUser(){
  const phone=normalizePhone(el("regPhone").value);
  const pass=el("regPass").value;
@@ -191,14 +200,13 @@ async function registerUser(){
   }else{
    message("অ্যাকাউন্ট তৈরি হয়নি: "+error.message);
   }
- }
 }
 
-/* লগইন */
+}
+
 async function loginUser(){
  const phone=normalizePhone(el("phone").value);
  const pass=el("password").value;
-
  if(!phone)return message("সঠিক মোবাইল নম্বর লিখুন।");
  if(!pass)return message("পাসওয়ার্ড লিখুন।");
 
@@ -211,16 +219,56 @@ async function loginUser(){
  }
 }
 
-/* লগইন অবস্থা */
-auth.onAuthStateChanged(user=>{
+/* ইউজার প্রোফাইল তৈরি */
+async function ensureUserProfile(user){
+ const ref=db.collection("users").doc(user.uid);
+ const snap=await ref.get();
+
+ if(!snap.exists){
+  const digits=user.email.split("@")[0];
+  await ref.set({
+   phone:"+"+digits,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   demoBalance:10000
+  });
+ }
+}
+
+/* Admin যাচাই */
+async function checkAdmin(user){
+ try{
+  const snap=await db.collection("admins").doc(user.uid).get();
+  const allowed=snap.exists && snap.data().admin===true;
+  el("adminNav").classList.toggle("hidden",!allowed);
+  return allowed;
+ }catch(error){
+  console.error(error);
+  el("adminNav").classList.add("hidden");
+  return false;
+ }
+}
+
+/* Login অবস্থা */
+auth.onAuthStateChanged(async user=>{
  if(user){
   el("login").classList.add("hidden");
   el("mainApp").classList.remove("hidden");
+
   const digits=user.email.split("@")[0];
   el("userPhone").textContent="লগইন: "+digits;
+
+  try{
+   await ensureUserProfile(user);
+   const admin=await checkAdmin(user);
+   if(admin)await loadUsers();
+  }catch(error){
+   console.error(error);
+   alert("Firestore সমস্যা: "+error.message);
+  }
  }else{
   el("mainApp").classList.add("hidden");
   el("login").classList.remove("hidden");
+  el("adminNav").classList.add("hidden");
  }
 });
 
@@ -232,18 +280,77 @@ async function logout(){
  await auth.signOut();
 }
 
+/* Admin ইউজার তালিকা */
+async function loadUsers(){
+ const user=auth.currentUser;
+ if(!user)return;
+
+ const allowed=await checkAdmin(user);
+ if(!allowed){
+  el("userList").textContent="Admin অনুমতি নেই।";
+  return;
+ }
+
+ el("userList").textContent="তথ্য লোড হচ্ছে...";
+
+ try{
+  const result=await db.collection("users").get();
+  el("totalUsers").textContent=result.size;
+  el("userList").textContent="";
+
+  if(result.empty){
+   el("userList").textContent="এখনো কোনো ইউজার প্রোফাইল নেই।";
+   return;
+  }
+
+  const users=result.docs.map(doc=>doc.data());
+
+  users.sort((a,b)=>{
+   const ta=a.createdAt?.toMillis?.()||0;
+   const tb=b.createdAt?.toMillis?.()||0;
+   return tb-ta;
+  });
+
+  users.forEach((data,index)=>{
+   const row=document.createElement("div");
+   row.className="userRow";
+
+   const title=document.createElement("strong");
+   title.textContent=(index+1)+". "+(data.phone||"নম্বর নেই");
+
+   const bal=document.createElement("small");
+   bal.textContent="প্রাথমিক ভার্চুয়াল ব্যালেন্স: ৳ "+
+   Number(data.demoBalance||0).toLocaleString("en-US");
+
+   const date=document.createElement("small");
+   date.textContent="নিবন্ধন: "+
+   (data.createdAt?.toDate
+    ? data.createdAt.toDate().toLocaleString("bn-BD")
+    : "তারিখ পাওয়া যায়নি");
+
+   row.append(title,bal,date);
+   el("userList").appendChild(row);
+  });
+ }catch(error){
+  console.error(error);
+  el("userList").textContent="তথ্য পাওয়া যায়নি: "+error.message;
+ }
+}
+
+function page(p){
+ ["game","wallet","withdraw","admin"].forEach(x=>{
+  el(x).classList.toggle("hidden",x!==p);
+  const nav=el("n"+x);
+  if(nav)nav.classList.toggle("active",x===p);
+ });
+ if(p==="admin")loadUsers();
+}
+
 /* DEMO GAME */
 let balance=10000,running=false,multiplier=1,timer;
 
 function money(n){return "৳ "+n.toFixed(2)}
 function update(){el("balance").textContent=money(balance)}
-
-function page(p){
- ["game","wallet","withdraw"].forEach(x=>{
-  el(x).classList.toggle("hidden",x!==p);
-  el("n"+x).classList.toggle("active",x===p);
- });
-}
 
 function log(t){
  if(el("history").textContent==="এখনো কোনো লেনদেন নেই"){
