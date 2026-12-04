@@ -95,8 +95,8 @@ small{color:#b3c8dc}
   <section id="wallet" class="card hidden">
     <h3>💰 Deposit</h3>
     <p class="notice"> 01880890459 রকেট টাকা পাঠানোর নাম্বার দিন ।</p>
-    <input id="dep" type="number" placeholder="পরিমাণ">500-50000
-    <button onclick="deposit()">আসল Deposit</button>
+    <input id="dep" type="number" placeholder="পরিমাণ">500
+    <button onclick="deposit()"> Deposit</button>
   </section>
 
   <section id="withdraw" class="card hidden">
@@ -212,7 +212,7 @@ async function ensureUserProfile(user) {
     await ref.set({
       phone: "+" + digits,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      demoBalance: 10000
+      demoBalance: 000
     });
   }
 }
@@ -343,7 +343,7 @@ function log(t) {
 function deposit() {
   const n = Number(el("dep").value);
   if (!Number.isFinite(n) || n < 10 || n > 10000) {
-    return alert("১০ থেকে ১০,০০০ ভার্চুয়াল টাকা লিখুন।");
+    return alert("০০ টাকা লিখুন।");
   }
   balance += n;
   update();
