@@ -67,7 +67,7 @@ small{color:#b3c8dc}
   <header>✈ BDT AVIATOR</header>
   <div class="card">
     <small>ভার্চুয়াল ব্যালেন্স (এই সেশনের জন্য)</small>
-    <div class="balance" id="balance">৳ 10,000.00</div>
+    <div class="balance" id="balance">৳.00</div>
     <small id="userPhone"></small>
     <button class="logout" onclick="logout()">লগআউট</button>
   </div>
@@ -85,8 +85,8 @@ small{color:#b3c8dc}
       <p id="status">গেম শুরু করো</p>
       <div id="plane">✈️</div>
     </div>
-    <label>বাজি (শুধু ভার্চুয়াল টাকা)</label>
-    <input id="bet" type="number" value="100" min="10">
+    <label>বাজি (শুধু আসল টাকা)</label>
+    <input id="bet" type="number" value="10" min="10">
     <div class="actions">
       <button onclick="start()">▶ PLAY</button>
       <button class="cash" id="cash" onclick="cashout()" disabled>CASH OUT</button>
@@ -95,11 +95,11 @@ small{color:#b3c8dc}
   </section>
 
   <section id="wallet" class="card hidden">
-    <h3>💰 Demo Deposit</h3>
-    <label for="dep">ডেমো পরিমাণ</label>
+    <h3>💰 Deposit</h3>
+    <label for="dep">পরিমাণ</label>
     <input id="dep" type="number" placeholder="পরিমাণ লিখুন" min="10" max="00">
     <div class="demoNumber">
-      <small>Rocket নম্বর — শুধু ডেমো প্রদর্শন</small>
+      <small>Rocket নম্বর — শুধু প্রদর্শন</small>
       <strong>01880890459</strong>
     </div>
     <p class="notice">সতর্কতা: এটি একটি আসল সাইট। এই নম্বরে  টাকা পাঠাবেন । বাস্তব ডিপোজিট বা পেমেন্ট গ্রহণ করা হয় ।</p>
@@ -111,9 +111,9 @@ small{color:#b3c8dc}
 
   <section id="withdraw" class="card hidden">
     <h3>💸 Demo Withdraw</h3>
-    <p class="notice">এটি শুধু ভার্চুয়াল ডেমো। বাস্তব টাকা পাঠানো বা উত্তোলন হয় না।</p>
+    <p class="notice">এটি শুধু ভার্চুয়াল । বাস্তব টাকা পাঠানো বা উত্তোলন হয়।</p>
     <input id="wd" type="number" placeholder="পরিমাণ">
-    <button onclick="withdraw()">Demo Withdraw</button>
+    <button onclick="withdraw()"> Withdraw</button>
   </section>
 
   <section id="admin" class="card hidden">
@@ -131,7 +131,7 @@ small{color:#b3c8dc}
     <h3>📜 লেনদেনের ইতিহাস</h3>
     <div id="history">এখনো কোনো লেনদেন নেই</div>
   </div>
-  <p class="notice" style="text-align:center">DEMO ONLY • কোনো বাস্তব টাকা জমা বা উত্তোলন হয় না। ভার্চুয়াল ব্যালেন্স রিফ্রেশ/লগআউটে রিসেট হবে।</p>
+  <p class="notice" style="text-align:center">DEMO ONLY • কোনো বাস্তব টাকা জমা বা উত্তোলন হয়। ভার্চুয়াল ব্যালেন্স রিফ্রেশ/লগআউটে রিসেট হবে।</p>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -153,7 +153,7 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const el = id => document.getElementById(id);
 
-let balance = 10000;
+let balance = 000;
 let running = false;
 let multiplier = 1;
 let timer = null;
@@ -222,7 +222,7 @@ async function ensureUserProfile(user) {
     await ref.set({
       phone: "+" + digits,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      demoBalance: 10000
+      demoBalance: 100
     });
   }
 }
@@ -349,8 +349,8 @@ function log(t) {
 function deposit() {
   const n = Number(el("dep").value);
   const transactionId = el("transactionId").value.trim();
-  if (!Number.isFinite(n) || n < 10 || n > 10000) {
-    return alert("১০ থেকে ১০,০০০ টাকার মধ্যে ডেমো পরিমাণ লিখুন।");
+  if (!Number.isFinite(n) || n < 10 || n > 000) {
+    return alert("১০ থেকে ১০ টাকার মধ্যে পরিমাণ লিখুন।");
   }
   if (!transactionId) {
     return alert("ডেমো Transaction ID লিখুন।");
