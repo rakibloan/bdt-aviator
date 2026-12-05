@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071426">
-<title>BDT Aviator — Auto Demo</title>
+<title>BDT Aviator — Virtual Demo</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif;padding:14px}
@@ -14,6 +14,7 @@ header{text-align:center;padding:14px;color:#39e58c;font-size:28px;font-weight:b
 .balance,.stat{font-size:27px;color:#39e58c;font-weight:bold;text-align:center}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 button{border:0;border-radius:9px;padding:12px;background:#20c978;color:#062316;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
 nav button{background:#294461;color:#fff}
 button.active{background:#20c978;color:#062316}
 .adminBtn{background:#f4b83e;color:#172d48}
@@ -24,15 +25,12 @@ small{color:#b3c8dc}
 #login button{width:100%;margin-top:8px}
 .linkbtn{background:#294461;color:#fff}
 .logout{background:#d94b4b;color:#fff;width:100%;margin-top:10px}
-.game{height:260px;position:relative;background:radial-gradient(ellipse at 55% 60%,#44205d 0%,#17142d 40%,#050910 100%);border-radius:14px;text-align:center;padding-top:35px;overflow:hidden;border:1px solid #30415b}
-.game:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 245deg at 0% 100%,transparent 0deg 10deg,rgba(255,255,255,.035) 10deg 20deg);pointer-events:none}
-#multi{position:relative;font-size:46px;color:#fff;font-weight:bold;text-shadow:0 0 18px #d34aff}
-#status{position:relative;color:#d8e5f5}
-#plane{position:absolute;left:10%;bottom:25px;font-size:42px;z-index:2;filter:drop-shadow(0 0 9px #ff4b58);transition:left .1s linear,bottom .1s linear}
-.flightLine{position:absolute;left:0;bottom:0;width:100%;height:75%;pointer-events:none}
-.flightLine svg{width:100%;height:100%;overflow:visible}
+.game{height:240px;position:relative;background:linear-gradient(#163858,#071426);border-radius:14px;text-align:center;padding-top:35px;overflow:hidden}
+#multi{font-size:42px;color:#39e58c;font-weight:bold}
+#plane{position:absolute;left:10%;bottom:25px;font-size:40px;transition:left .1s linear,bottom .1s linear}
 .actions{display:flex;gap:10px;margin-top:12px}
 .actions button{flex:1}
+.cash{background:#f4b83e}
 .notice{font-size:12px;color:#ffc96b;line-height:1.6}
 .userRow{background:#0d2036;padding:12px;border-radius:9px;margin:9px 0;overflow-wrap:anywhere}
 .userRow small{display:block;margin-top:6px}
@@ -40,9 +38,7 @@ small{color:#b3c8dc}
 .refresh{width:100%;margin-top:10px}
 .demoNumber{background:#0d2036;border:1px dashed #f4b83e;border-radius:9px;padding:12px;margin:10px 0;text-align:center}
 .demoNumber strong{display:block;font-size:22px;color:#39e58c;margin-top:5px;letter-spacing:1px}
-.autoTag{display:inline-block;background:#123f36;color:#63f3b0;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin:8px 0}
-.game.crashed #plane{animation:explode .65s forwards}
-@keyframes explode{0%{transform:scale(1);opacity:1}35%{transform:scale(1.8) rotate(25deg);opacity:1}100%{transform:scale(.1);opacity:0}}
+.autoTag{display:inline-block;background:#174f3b;color:#8fffc0;border-radius:20px;padding:5px 11px;font-size:12px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -65,13 +61,18 @@ small{color:#b3c8dc}
     <button class="linkbtn" onclick="showLogin()">লগইন পেজে ফিরে যান</button>
   </div>
   <p id="loginMsg"></p>
-  <p class="notice">DEMO ONLY — ফোন নম্বর যাচাই করা হয় না।</p>
+  <p class="notice">ডেমো অ্যাকাউন্ট: ফোন নম্বর যাচাই করা হয় না। বাস্তব লেনদেন নেই।</p>
 </div>
 
 <div class="app hidden" id="mainApp">
   <header>✈ BDT AVIATOR</header>
   <div class="card">
-    <small>ভার্চুয়াল ব্যালেন্স (গেম চালাতে প্রয়োজন নেই)</small>
+    <small>অ্যাকাউন্ট নির্বাচন করুন</small>
+    <div class="actions" style="margin:10px 0">
+      <button id="demoAccountBtn" onclick="switchAccount('demo')">ডেমো অ্যাকাউন্ট</button>
+      <button id="realAccountBtn" class="cash" onclick="switchAccount('real')">আসল অ্যাকাউন্ট</button>
+    </div>
+    <small id="accountLabel">ডেমো অ্যাকাউন্টের ভার্চুয়াল ব্যালেন্স</small>
     <div class="balance" id="balance">৳ 10,000.00</div>
     <small id="userPhone"></small>
     <button class="logout" onclick="logout()">লগআউট</button>
@@ -85,41 +86,42 @@ small{color:#b3c8dc}
   </nav>
 
   <section id="game" class="card">
-    <div class="game" id="gameBoard">
+    <div class="game">
       <div id="multi">1.00x</div>
-      <p id="status">অটো গেম প্রস্তুত হচ্ছে...</p>
-      <div class="flightLine">
-        <svg viewBox="0 0 400 190" preserveAspectRatio="none">
-          <path id="flightPath" d="M0 185 Q110 180 190 145 T400 5" fill="none" stroke="#ff4655" stroke-width="3"/>
-        </svg>
-      </div>
+      <p id="status">অটো রাউন্ড শুরু হচ্ছে...</p>
       <div id="plane">✈️</div>
     </div>
-    <div style="text-align:center"><span class="autoTag">● AUTO PLAY চালু</span></div>
-    <p class="notice">কোনো বাটনে চাপ দিতে হবে না। লগইন করলেই বিমান নিজে উড়বে, মাল্টিপ্লায়ার বাড়বে এবং কিছুক্ষণ পর নিজে ক্র্যাশ করে আবার নতুন রাউন্ড শুরু করবে। কোনো ব্যালেন্স বা বাজি লাগবে না।</p>
+    <div style="text-align:center"><span class="autoTag" id="autoTag">AUTO PLAY চালু</span></div>
+    <label for="bet">PLAY-এর জন্য ভার্চুয়াল কয়েন</label>
+    <input id="bet" type="number" value="10" min="10" step="1">
+    <div class="actions">
+      <button onclick="start()">▶ PLAY</button>
+      <button class="cash" id="cash" onclick="cashout()" disabled>CASH OUT</button>
+    </div>
     <p id="msg"></p>
+    <p class="notice" id="gameNotice">অটো ফ্লাইট শুধু অ্যানিমেশন—এতে কোনো কয়েন কাটা বা যোগ হয় না। PLAY চাপলে ভার্চুয়াল কয়েন দিয়ে আলাদা ডেমো রাউন্ড শুরু হবে। কোনো বাস্তব টাকা, বাজি বা পেমেন্ট নেই।</p>
   </section>
 
   <section id="wallet" class="card hidden">
     <h3>💰 Demo Deposit</h3>
     <label for="dep">ডেমো পরিমাণ</label>
-    <input id="dep" type="number" placeholder="পরিমাণ লিখুন" min="10" max="10000">
+    <input id="dep" type="number" placeholder="পরিমাণ লিখুন" min="10">
     <div class="demoNumber">
-      <small>Rocket নম্বর — শুধু ডেমো প্রদর্শন</small>
+      <small>Rocket নম্বর — নমুনা প্রদর্শন, পেমেন্টের জন্য নয়</small>
       <strong>01880890459</strong>
     </div>
-    <p class="notice">এটি শুধু ডেমো। এই নম্বরে কোনো টাকা পাঠাবেন না। বাস্তব ডিপোজিট বা পেমেন্ট গ্রহণ করা হয় না।</p>
-    <label for="transactionId">ডেমো Transaction ID</label>
-    <input id="transactionId" type="text" placeholder="Transaction ID লিখুন (ডেমো)" maxlength="80">
-    <button onclick="deposit()">ডেমো জমার অনুরোধ</button>
-    <p class="notice">অনুরোধটি শুধু এই ব্রাউজার সেশনের ইতিহাসে দেখাবে; ব্যালেন্সে বাস্তব টাকা যোগ হবে না।</p>
+    <p class="notice">এটি শুধু ডেমো পেজ। এই নম্বরে টাকা পাঠাবেন না। কোনো বাস্তব ডিপোজিট বা পেমেন্ট গ্রহণ করা হয় না।</p>
+    <label for="transactionId">ডেমো রেফারেন্স (ঐচ্ছিক)</label>
+    <input id="transactionId" type="text" placeholder="ইচ্ছা হলে একটি নমুনা রেফারেন্স লিখুন" maxlength="80">
+    <button onclick="deposit()">ডেমো অনুরোধ যোগ করুন</button>
+    <p class="notice">অনুরোধটি শুধু এই ব্রাউজার সেশনের ইতিহাসে দেখাবে; ব্যালেন্সে টাকা যোগ হবে না।</p>
   </section>
 
   <section id="withdraw" class="card hidden">
     <h3>💸 Demo Withdraw</h3>
-    <p class="notice">এটি শুধু ভার্চুয়াল ডেমো। বাস্তব টাকা পাঠানো বা উত্তোলন হয় না।</p>
-    <input id="wd" type="number" placeholder="পরিমাণ">
-    <button onclick="withdraw()">Demo Withdraw</button>
+    <p class="notice">এটি শুধু ভার্চুয়াল ব্যালেন্সের ডেমো হিসাব। বাস্তব টাকা পাঠানো বা উত্তোলন হয় না।</p>
+    <input id="wd" type="number" placeholder="ভার্চুয়াল পরিমাণ">
+    <button onclick="withdraw()">ডেমো হিসাব থেকে বাদ দিন</button>
   </section>
 
   <section id="admin" class="card hidden">
@@ -134,10 +136,10 @@ small{color:#b3c8dc}
   </section>
 
   <div class="card">
-    <h3>📜 লেনদেনের ইতিহাস</h3>
-    <div id="history">এখনো কোনো লেনদেন নেই</div>
+    <h3>📜 ডেমো ইতিহাস</h3>
+    <div id="history">এখনো কোনো ডেমো কার্যক্রম নেই</div>
   </div>
-  <p class="notice" style="text-align:center">DEMO ONLY • কোনো বাস্তব টাকা জমা, বাজি বা উত্তোলন হয় না। অটো গেমে ব্যালেন্স লাগে না।</p>
+  <p class="notice" style="text-align:center">DEMO ONLY • কোনো বাস্তব টাকা জমা, বাজি বা উত্তোলন নেই। ভার্চুয়াল ব্যালেন্স রিফ্রেশ/লগআউটে রিসেট হবে।</p>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -160,12 +162,14 @@ const db = firebase.firestore();
 const el = id => document.getElementById(id);
 
 let balance = 10000;
+let accountMode = "demo";
 let running = false;
+let autoMode = false;
+let roundType = "auto";
 let multiplier = 1;
 let timer = null;
 let nextRoundTimer = null;
-let autoPlayEnabled = false;
-let roundNumber = 0;
+let currentBet = 0;
 
 function normalizePhone(value) {
   const p = value.replace(/[\s-]/g, "");
@@ -236,8 +240,14 @@ async function ensureUserProfile(user) {
 async function checkAdmin(user) {
   try {
     const snap = await db.collection("admins").doc(user.uid).get();
-    if (!snap.exists || snap.data().admin !== true) {
-      el("adminStatus").textContent = "Admin অনুমতি পাওয়া যায়নি।";
+    if (!snap.exists) {
+      el("adminStatus").textContent = "Admin Document পাওয়া যায়নি।";
+      el("adminNav").classList.add("hidden");
+      return false;
+    }
+    const data = snap.data();
+    if (data.admin !== true) {
+      el("adminStatus").textContent = "admin ফিল্ড Boolean true নয়।";
       el("adminNav").classList.add("hidden");
       return false;
     }
@@ -253,7 +263,7 @@ async function checkAdmin(user) {
 }
 
 auth.onAuthStateChanged(async user => {
-  stopAutoPlay();
+  stopAllRounds();
   if (!user) {
     el("mainApp").classList.add("hidden");
     el("login").classList.remove("hidden");
@@ -268,25 +278,24 @@ auth.onAuthStateChanged(async user => {
     await ensureUserProfile(user);
     const isAdmin = await checkAdmin(user);
     if (isAdmin) await loadUsers();
-    startAutoPlay();
   } catch (error) {
     console.error(error);
     alert("Firestore সমস্যা: " + error.code + " | " + error.message);
-    startAutoPlay();
   }
+  startAutoPlay();
 });
 
-function stopAutoPlay() {
-  autoPlayEnabled = false;
-  running = false;
-  clearInterval(timer);
-  clearTimeout(nextRoundTimer);
+function stopAllRounds() {
+  if (timer) clearInterval(timer);
+  if (nextRoundTimer) clearTimeout(nextRoundTimer);
   timer = null;
   nextRoundTimer = null;
+  running = false;
+  autoMode = false;
+  el("cash").disabled = true;
 }
-
 async function logout() {
-  stopAutoPlay();
+  stopAllRounds();
   await auth.signOut();
 }
 
@@ -314,8 +323,7 @@ async function loadUsers() {
       const title = document.createElement("strong");
       title.textContent = (index + 1) + ". " + (data.phone || "নম্বর নেই");
       const bal = document.createElement("small");
-      bal.textContent = "প্রাথমিক ভার্চুয়াল ব্যালেন্স: ৳ " +
-        Number(data.demoBalance || 0).toLocaleString("en-US");
+      bal.textContent = "প্রাথমিক ভার্চুয়াল ব্যালেন্স: " + Number(data.demoBalance || 0).toLocaleString("en-US");
       const date = document.createElement("small");
       date.textContent = "নিবন্ধন: " + (data.createdAt && data.createdAt.toDate
         ? data.createdAt.toDate().toLocaleString("bn-BD")
@@ -338,93 +346,173 @@ function page(p) {
   if (p === "admin") loadUsers();
 }
 
-function log(t) {
-  if (el("history").textContent === "এখনো কোনো লেনদেন নেই") {
-    el("history").textContent = "";
+function money(n) { return "৳ " + n.toFixed(2); }
+function update() {
+  el("balance").textContent = accountMode === "real" ? "৳ 0.00" : money(balance);
+  el("accountLabel").textContent = accountMode === "real"
+    ? "আসল অ্যাকাউন্ট — প্রদর্শনী ব্যালেন্স"
+    : "ডেমো অ্যাকাউন্টের ভার্চুয়াল ব্যালেন্স";
+  el("demoAccountBtn").classList.toggle("active", accountMode === "demo");
+  el("realAccountBtn").classList.toggle("active", accountMode === "real");
+  el("bet").disabled = accountMode === "real";
+  el("cash").disabled = accountMode === "real" || !running || roundType !== "manual";
+  el("gameNotice").textContent = accountMode === "real"
+    ? "আসল অ্যাকাউন্টে ব্যালেন্স সবসময় ৳ 0.00 দেখাবে। এটি শুধু প্রদর্শনী; এখানে কোনো বাস্তব টাকা, বাজি, ডিপোজিট, উত্তোলন বা জেতার ব্যবস্থা নেই।"
+    : "অটো ফ্লাইট শুধু অ্যানিমেশন—এতে কোনো কয়েন কাটা বা যোগ হয় না। PLAY চাপলে ভার্চুয়াল কয়েন দিয়ে আলাদা ডেমো রাউন্ড শুরু হবে। কোনো বাস্তব টাকা বা পেমেন্ট নেই।";
+}
+function switchAccount(mode) {
+  if (running && timer) {
+    clearInterval(timer);
+    timer = null;
+    running = false;
   }
+  if (nextRoundTimer) {
+    clearTimeout(nextRoundTimer);
+    nextRoundTimer = null;
+  }
+  accountMode = mode;
+  el("status").textContent = mode === "real" ? "আসল অ্যাকাউন্ট — শুধু প্রদর্শনী" : "ডেমো অ্যাকাউন্ট";
+  el("msg").textContent = "";
+  el("cash").disabled = true;
+  update();
+  if (autoMode && auth.currentUser) {
+    if (mode === "demo") animateRound("auto");
+    else {
+      el("status").textContent = "আসল অ্যাকাউন্ট — অটো অ্যানিমেশন";
+      animateRound("preview");
+    }
+  }
+}
+function log(t) {
+  if (el("history").textContent === "এখনো কোনো ডেমো কার্যক্রম নেই") el("history").textContent = "";
   const d = document.createElement("div");
   d.className = "item";
   d.textContent = t;
   el("history").prepend(d);
 }
-
-function deposit() {
-  const n = Number(el("dep").value);
-  const transactionId = el("transactionId").value.trim();
-  if (!Number.isFinite(n) || n < 10 || n > 10000) {
-    return alert("১০ থেকে ১০,০০০-এর মধ্যে ডেমো পরিমাণ লিখুন।");
-  }
-  if (!transactionId) return alert("ডেমো Transaction ID লিখুন।");
-  log("Demo Deposit Request — পরিমাণ: ৳ " + n.toFixed(2) +
-      " | Demo Transaction ID: " + transactionId);
-  el("dep").value = "";
-  el("transactionId").value = "";
-  alert("ডেমো অনুরোধ ইতিহাসে যোগ হয়েছে। বাস্তব পেমেন্ট বা ব্যালেন্স পরিবর্তন হয়নি।");
-}
-
-function withdraw() {
-  const n = Number(el("wd").value);
-  if (!Number.isFinite(n) || n < 10) return alert("সঠিক ডেমো পরিমাণ লিখুন।");
-  log("Demo Withdraw Request — ৳ " + n.toFixed(2));
-  el("wd").value = "";
-  alert("ডেমো অনুরোধ ইতিহাসে যোগ হয়েছে। বাস্তব টাকা পাঠানো হয়নি।");
-}
-
-function startAutoPlay() {
-  if (autoPlayEnabled) return;
-  autoPlayEnabled = true;
-  runRound();
-}
-
-function runRound() {
-  if (!autoPlayEnabled || !auth.currentUser) return;
-  clearInterval(timer);
-  clearTimeout(nextRoundTimer);
-  running = true;
-  roundNumber++;
-  multiplier = 1;
-  el("gameBoard").classList.remove("crashed");
-  el("plane").style.opacity = "1";
+function resetPlane() {
+  el("multi").textContent = "1.00x";
   el("plane").style.left = "10%";
   el("plane").style.bottom = "25px";
-  el("multi").textContent = "1.00x";
-  el("status").textContent = "বিমান উড়ছে! • রাউন্ড " + roundNumber;
-  el("msg").textContent = "অটো প্লে চলছে — কোনো টাকা বা বাজি লাগছে না।";
-
-  const crashAfter = 4500 + Math.random() * 5000;
-  const startedAt = Date.now();
-
+}
+function animateRound(type) {
+  if (running) return;
+  running = true;
+  roundType = type;
+  multiplier = 1;
+  resetPlane();
+  el("status").textContent = type === "auto" ? "অটো ফ্লাইট চলছে" :
+    (type === "preview" ? "আসল অ্যাকাউন্ট — শুধু অ্যানিমেশন" : "PLAY রাউন্ড চলছে");
+  el("msg").textContent = "";
+  el("cash").disabled = type !== "manual";
+  // প্রতিটি ডেমো রাউন্ডে 5x থেকে 50x-এর মধ্যে আলাদা ক্র্যাশ পয়েন্ট
+  const crash = 5 + Math.random() * 45;
+  const startTime = Date.now();
   timer = setInterval(() => {
-    if (!autoPlayEnabled) {
-      clearInterval(timer);
-      return;
-    }
-    const elapsed = Date.now() - startedAt;
-    multiplier = Math.exp(elapsed / 6500);
+    multiplier = Math.min(Math.exp((Date.now() - startTime) / 10000), crash);
     el("multi").textContent = multiplier.toFixed(2) + "x";
-    el("plane").style.left = Math.min(10 + elapsed / 75, 82) + "%";
-    el("plane").style.bottom = Math.min(25 + elapsed / 38, 175) + "px";
-
-    if (elapsed >= crashAfter) {
+    el("plane").style.left = Math.min(10 + multiplier * 10, 78) + "%";
+    el("plane").style.bottom = Math.min(25 + multiplier * 12, 170) + "px";
+    if (multiplier >= crash) {
       clearInterval(timer);
+      timer = null;
       running = false;
-      el("gameBoard").classList.add("crashed");
-      el("status").textContent = "বিমান ক্র্যাশ করেছে!";
-      el("msg").textContent = "রাউন্ড শেষ — পরের বিমান নিজে থেকেই আসবে।";
-      log("Auto Demo Round " + roundNumber + " — Crash at " + multiplier.toFixed(2) + "x");
-      nextRoundTimer = setTimeout(() => {
-        if (autoPlayEnabled && auth.currentUser) runRound();
-      }, 2000);
+      el("cash").disabled = true;
+      el("status").textContent = "রাউন্ড শেষ";
+      if (type === "manual") {
+        el("msg").textContent = "এই ডেমো রাউন্ডে ভার্চুয়াল কয়েন ব্যবহার হয়েছে।";
+        log("PLAY ডেমো রাউন্ড শেষ — " + money(currentBet) + " ভার্চুয়াল কয়েন");
+      } else if (type === "preview") {
+        el("msg").textContent = "শুধু প্রদর্শনী — ব্যালেন্স ৳ 0.00 অপরিবর্তিত।";
+      }
+      if (autoMode) {
+        el("status").textContent = "নতুন অটো রাউন্ড শুরু হচ্ছে...";
+        nextRoundTimer = setTimeout(() => {
+          nextRoundTimer = null;
+          if (autoMode && auth.currentUser) animateRound(accountMode === "real" ? "preview" : "auto");
+        }, 2000);
+      }
     }
   }, 100);
 }
-
-updateDisplay();
-function updateDisplay() {
-  el("balance").textContent = "৳ " + balance.toLocaleString("en-US", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  });
+function startAutoPlay() {
+  if (!auth.currentUser) return;
+  autoMode = true;
+  el("autoTag").textContent = "AUTO PLAY চালু";
+  if (!running) animateRound(accountMode === "real" ? "preview" : "auto");
 }
+function start() {
+  if (accountMode === "real") {
+    if (running) return alert("অ্যানিমেশন চলছে।");
+    if (nextRoundTimer) {
+      clearTimeout(nextRoundTimer);
+      nextRoundTimer = null;
+    }
+    animateRound("preview");
+    return;
+  }
+  if (running) {
+    if (roundType === "auto") {
+      clearInterval(timer);
+      timer = null;
+      running = false;
+    } else {
+      return alert("PLAY রাউন্ড ইতিমধ্যে চলছে।");
+    }
+  }
+  if (nextRoundTimer) {
+    clearTimeout(nextRoundTimer);
+    nextRoundTimer = null;
+  }
+  const n = Number(el("bet").value);
+  if (!Number.isFinite(n) || n < 10 || n > balance) {
+    if (autoMode) animateRound("auto");
+    return alert("সঠিক ভার্চুয়াল কয়েনের পরিমাণ লিখুন।");
+  }
+  balance -= n;
+  update();
+  currentBet = n;
+  animateRound("manual");
+}
+function cashout() {
+  if (!running || roundType !== "manual") return;
+  clearInterval(timer);
+  timer = null;
+  running = false;
+  const win = currentBet * multiplier;
+  balance += win;
+  update();
+  el("cash").disabled = true;
+  el("status").textContent = "ডেমো Cash Out!";
+  el("msg").textContent = "ভার্চুয়াল কয়েন ফেরত: " + money(win);
+  log("ডেমো Cash Out " + multiplier.toFixed(2) + "x — " + money(win));
+  if (autoMode) {
+    nextRoundTimer = setTimeout(() => {
+      nextRoundTimer = null;
+      if (autoMode && auth.currentUser) animateRound(accountMode === "real" ? "preview" : "auto");
+    }, 2000);
+  }
+}
+function deposit() {
+  const n = Number(el("dep").value);
+  const ref = el("transactionId").value.trim();
+  if (!Number.isFinite(n) || n < 10) return alert("সঠিক ডেমো পরিমাণ লিখুন।");
+  log("Demo Deposit Request — " + money(n) + (ref ? " | নমুনা রেফারেন্স: " + ref : ""));
+  el("dep").value = "";
+  el("transactionId").value = "";
+  alert("ডেমো অনুরোধ ইতিহাসে যোগ হয়েছে। কোনো বাস্তব পেমেন্ট বা ব্যালেন্স পরিবর্তন হয়নি।");
+}
+function withdraw() {
+  const n = Number(el("wd").value);
+  if (!Number.isFinite(n) || n < 10 || n > balance) return alert("সঠিক ভার্চুয়াল পরিমাণ লিখুন।");
+  balance -= n;
+  update();
+  log("Demo balance adjustment — " + money(n) + " ভার্চুয়াল কয়েন বাদ");
+  el("wd").value = "";
+  alert("শুধু ডেমো ভার্চুয়াল ব্যালেন্স আপডেট হয়েছে। বাস্তব টাকা পাঠানো হয়নি।");
+}
+
+update();
 </script>
 </body>
-      </html>
+  </html>
