@@ -111,7 +111,7 @@ small{color:#b3c8dc}
       <strong>01880890459</strong>
     </div>
     <p class="notice">এটি শুধু আসল পেজ। এই নম্বরে টাকা পাঠাবেন। ডিপোজিট বা পেমেন্ট গ্রহণ করা হয়।</p>
-    <label for="transactionId">ডেমো রেফারেন্স (ঐচ্ছিক)</label>
+    <label for="transactionId">রেফারেন্স (ঐচ্ছিক)</label>
     <input id="transactionId" type="text" placeholder="রেফারেন্স লিখুন" maxlength="80">
     <button onclick="deposit()">অনুরোধ যোগ করুন</button>
     <p class="notice">অনুরোধটি শুধু এই ব্রাউজার সেশনের ইতিহাসে দেখাবে; ব্যালেন্সে টাকা যোগ হবে।</p>
@@ -357,7 +357,7 @@ function update() {
   el("bet").disabled = accountMode === "real";
   el("cash").disabled = accountMode === "real" || !running || roundType !== "manual";
   el("gameNotice").textContent = accountMode === "real"
-    ? "আসল অ্যাকাউন্টে ব্যালেন্স সবসময় ৳ 0.00 দেখাবে। এটি শুধু প্রদর্শনী; এখানে কোনো বাস্তব টাকা, বাজি, ডিপোজিট, উত্তোলন বা জেতার ব্যবস্থা আছে।"
+    ? "আসল অ্যাকাউন্টে ব্যালেন্স ৳ 0.00। এটি শুধু প্রদর্শনী; এখানে কোনো বাস্তব টাকা, বাজি, ডিপোজিট, উত্তোলন বা জেতার ব্যবস্থা আছে।"
     : "অটো ফ্লাইট শুধু অ্যানিমেশন—এতে কোনো কয়েন কাটা বা যোগ হয় না। PLAY চাপলে ভার্চুয়াল কয়েন দিয়ে আলাদা ডেমো রাউন্ড শুরু হবে। কোনো বাস্তব টাকা বা পেমেন্ট নেই।";
 }
 function switchAccount(mode) {
