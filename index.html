@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d70">
 <title>Royal Invest BD</title>
 <style>
 *{box-sizing:border-box}
@@ -15,7 +16,7 @@ main{max-width:850px;margin:18px auto;padding:0 12px}
 .card{background:white;border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #142b5010}
 h2{font-size:19px;margin:0 0 13px}
 h3{margin:8px 0}
-input,button,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #d7dfed;font-size:15px}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #d7dfed;font-size:15px}
 button{background:#1769ee;color:white;border:0;font-weight:bold;cursor:pointer}
 button.secondary{background:#e9efff;color:#174aab}
 button.danger{background:#c73535}
@@ -24,11 +25,9 @@ button.danger{background:#c73535}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .game{border:1px solid #e1e8f4;border-radius:12px;padding:14px;text-align:center;background:#fbfcff}
 .logo{font-size:35px}
-.game button{margin-bottom:0}
 .hidden{display:none!important}
-.result{font-size:25px;font-weight:bold;text-align:center;padding:15px;background:#edf3ff;border-radius:10px;margin-top:10px}
-a{color:#1769ee;word-break:break-all}
-@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.game{padding:10px}}
+.result{font-size:21px;font-weight:bold;text-align:center;padding:15px;background:#edf3ff;border-radius:10px;margin-top:10px}
+@media(max-width:480px){.game{padding:10px}}
 </style>
 </head>
 <body>
@@ -54,6 +53,7 @@ a{color:#1769ee;word-break:break-all}
 </section>
 
 <section id="dashboard" class="hidden">
+
 <div class="card">
 <h2>সদস্য ড্যাশবোর্ড</h2>
 <p>স্বাগতম, <b id="memberName"></b></p>
@@ -66,8 +66,8 @@ a{color:#1769ee;word-break:break-all}
 </div>
 
 <div class="card">
-<h2>ডেমো গেম</h2>
-<p class="small">সব গেম বিনামূল্যে। কোনো টাকা, বাজি, পুরস্কার বা নগদ উত্তোলন নেই।</p>
+<h2>আমাদের ডেমো গেম</h2>
+<p class="small">সব গেম বিনামূল্যে। কোনো টাকা, বাজি বা নগদ পুরস্কার নেই।</p>
 <div class="grid">
 <div class="game"><div class="logo">🔴🟢</div><h3>Win Go</h3><button onclick="openGame('wingo')">খেলুন</button></div>
 <div class="game"><div class="logo">🎲</div><h3>K3</h3><button onclick="openGame('k3')">খেলুন</button></div>
@@ -87,7 +87,7 @@ a{color:#1769ee;word-break:break-all}
 <div class="card">
 <h2>ডেমো ডিপোজিট ফর্ম</h2>
 <div class="notice">
-এটি শুধু ওয়েবসাইটের নমুনা ফর্ম। এখানে কোনো বাস্তব টাকা পাঠাবেন না। Rocket নম্বরটি প্রদর্শনের জন্য দেওয়া হয়েছে; এই ফর্ম কোনো পেমেন্ট গ্রহণ বা যাচাই করে না।
+এটি শুধু নমুনা ফর্ম। এখানে বাস্তব টাকা পাঠাবেন না। Rocket নম্বরটি প্রদর্শনের জন্য দেওয়া হয়েছে। কোনো পেমেন্ট গ্রহণ বা যাচাই হয় না।
 </div>
 <label>পরিমাণ লিখুন</label>
 <input id="demoAmount" type="number" min="1" placeholder="পরিমাণ লিখুন">
@@ -113,7 +113,6 @@ a{color:#1769ee;word-break:break-all}
 
 <div id="adminPanel" class="card hidden">
 <h2>অ্যাডমিন ড্যাশবোর্ড</h2>
-<p class="small">অ্যাডমিন সুবিধা</p>
 <h3>সদস্য তালিকা</h3>
 <button class="secondary" onclick="loadMembers()">সদস্য তালিকা দেখুন</button>
 <div id="memberList"></div>
@@ -129,6 +128,7 @@ a{color:#1769ee;word-break:break-all}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
 const firebaseConfig={
  apiKey:"AIzaSyC203hF2Zo53VY1RKxI69xuFK52Fgsgx-M",
@@ -143,43 +143,67 @@ const firebaseConfig={
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth();
 const db=firebase.firestore();
+
 let currentUser=null;
 let isAdmin=false;
-let activeGame="";
 
-function msg(id,text){document.getElementById(id).textContent=text;}
+function msg(id,text){
+ document.getElementById(id).textContent=text;
+}
+
+function makeCode(){
+ return Math.random().toString(36).substring(2,10).toUpperCase();
+}
 
 async function register(){
  const name=document.getElementById("regName").value.trim();
  const email=document.getElementById("regEmail").value.trim();
  const pass=document.getElementById("regPass").value;
- if(!name||!email||pass.length<6){msg("authMsg","নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");return;}
+
+ if(!name||!email||pass.length<6){
+  msg("authMsg","নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
+  return;
+ }
+
  try{
   const cred=await auth.createUserWithEmailAndPassword(email,pass);
   await cred.user.updateProfile({displayName:name});
   await db.collection("members").doc(cred.user.uid).set({
-   uid:cred.user.uid,name:name,email:email,
-   memberCode:makeCode(),createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   uid:cred.user.uid,
+   name:name,
+   email:email,
+   memberCode:makeCode(),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   msg("authMsg","অ্যাকাউন্ট তৈরি হয়েছে।");
- }catch(e){msg("authMsg",e.message);}
+ }catch(e){
+  msg("authMsg",e.message);
+ }
 }
 
 async function login(){
  const email=document.getElementById("email").value.trim();
  const pass=document.getElementById("password").value;
- try{await auth.signInWithEmailAndPassword(email,pass);}
- catch(e){msg("authMsg",e.message);}
+ try{
+  await auth.signInWithEmailAndPassword(email,pass);
+ }catch(e){
+  msg("authMsg",e.message);
+ }
 }
 
 async function resetPassword(){
  const email=document.getElementById("email").value.trim();
- if(!email){msg("authMsg","আগে ইমেইল লিখুন।");return;}
- try{await auth.sendPasswordResetEmail(email);msg("authMsg","পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।");}
- catch(e){msg("authMsg",e.message);}
+ if(!email){
+  msg("authMsg","আগে ইমেইল লিখুন।");
+  return;
+ }
+ try{
+  await auth.sendPasswordResetEmail(email);
+  msg("authMsg","পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।");
+ }catch(e){
+  msg("authMsg",e.message);
+ }
 }
-
-function makeCode(){return Math.random().toString(36).substring(2,10).toUpperCase();}
 
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
@@ -188,8 +212,10 @@ auth.onAuthStateChanged(async user=>{
   document.getElementById("dashboard").classList.add("hidden");
   return;
  }
+
  document.getElementById("authBox").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
+
  await loadProfile(user);
  await loadAnnouncements();
 });
@@ -197,82 +223,127 @@ auth.onAuthStateChanged(async user=>{
 async function loadProfile(user){
  const ref=db.collection("members").doc(user.uid);
  let snap=await ref.get();
+
  if(!snap.exists){
   await ref.set({
-   uid:user.uid,name:user.displayName||"সদস্য",email:user.email,
-   memberCode:makeCode(),createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   uid:user.uid,
+   name:user.displayName||"সদস্য",
+   email:user.email,
+   memberCode:makeCode(),
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   snap=await ref.get();
  }
+
  const data=snap.data()||{};
  document.getElementById("memberName").textContent=data.name||user.displayName||"সদস্য";
  document.getElementById("memberEmail").textContent=user.email||"";
  document.getElementById("memberCode").textContent=data.memberCode||"";
- document.getElementById("refLink").textContent=location.href.split("?")[0]+"?ref="+(data.memberCode||"");
+ document.getElementById("refLink").textContent=
+  location.href.split("?")[0]+"?ref="+(data.memberCode||"");
+
  try{
   const adminDoc=await db.collection("admins").doc(user.uid).get();
   isAdmin=adminDoc.exists&&adminDoc.data().admin===true;
   document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
- }catch(e){isAdmin=false;}
+ }catch(e){
+  isAdmin=false;
+  document.getElementById("adminPanel").classList.add("hidden");
+ }
 }
 
 function copyReferral(){
  const t=document.getElementById("refLink").textContent;
- if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert("লিংক কপি হয়েছে"));}
- else{alert(t);}
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(t).then(()=>alert("লিংক কপি হয়েছে"));
+ }else{
+  alert(t);
+ }
 }
 
-async function logout(){await auth.signOut();}
+async function logout(){
+ await auth.signOut();
+}
 
 async function loadAnnouncements(){
  const box=document.getElementById("announcements");
  try{
-  const snap=await db.collection("announcements").orderBy("createdAt","desc").limit(20).get();
-  if(snap.empty){box.textContent="কোনো ঘোষণা নেই।";return;}
+  const snap=await db.collection("announcements")
+   .orderBy("createdAt","desc").limit(20).get();
+
+  if(snap.empty){
+   box.textContent="কোনো ঘোষণা নেই।";
+   return;
+  }
+
   box.innerHTML="";
   snap.forEach(doc=>{
    const p=document.createElement("p");
    p.textContent=doc.data().text||"";
    box.appendChild(p);
   });
- }catch(e){box.textContent="ঘোষণা লোড করা যায়নি।";}
+ }catch(e){
+  box.textContent="ঘোষণা লোড করা যায়নি।";
+ }
 }
 
 async function postAnnouncement(){
  if(!isAdmin)return;
+
  const value=document.getElementById("announcementText").value.trim();
- if(!value){msg("adminMsg","ঘোষণা লিখুন।");return;}
+ if(!value){
+  msg("adminMsg","ঘোষণা লিখুন।");
+  return;
+ }
+
  try{
   await db.collection("announcements").add({
-   text:value,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   text:value,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   document.getElementById("announcementText").value="";
   msg("adminMsg","ঘোষণা প্রকাশ হয়েছে।");
   await loadAnnouncements();
- }catch(e){msg("adminMsg",e.message);}
+ }catch(e){
+  msg("adminMsg",e.message);
+ }
 }
 
 async function loadMembers(){
  if(!isAdmin)return;
+
  const box=document.getElementById("memberList");
  box.textContent="লোড হচ্ছে...";
+
  try{
   const snap=await db.collection("members").limit(100).get();
   box.innerHTML="";
-  if(snap.empty){box.textContent="কোনো সদস্য নেই।";return;}
+
+  if(snap.empty){
+   box.textContent="কোনো সদস্য নেই।";
+   return;
+  }
+
   snap.forEach(doc=>{
    const d=doc.data();
    const p=document.createElement("p");
    p.textContent=(d.name||"নাম নেই")+" — "+(d.email||"");
    box.appendChild(p);
   });
- }catch(e){box.textContent=e.message;}
+ }catch(e){
+  box.textContent=e.message;
+ }
 }
 
 function demoDeposit(){
  const amount=Number(document.getElementById("demoAmount").value);
  const txn=document.getElementById("demoTxn").value.trim();
- if(!amount||amount<=0||!txn){msg("depositMsg","ডেমো পরিমাণ ও Transaction ID লিখুন।");return;}
+
+ if(!amount||amount<=0||!txn){
+  msg("depositMsg","ডেমো পরিমাণ ও Transaction ID লিখুন।");
+  return;
+ }
+
  msg("depositMsg","ডেমো আবেদন দেখানো হয়েছে। কোনো টাকা পাঠানো বা পেমেন্ট যাচাই করা হয়নি।");
  document.getElementById("demoAmount").value="";
  document.getElementById("demoTxn").value="";
@@ -280,53 +351,96 @@ function demoDeposit(){
 
 function demoWithdrawRequest(){
  const amount=Number(document.getElementById("demoWithdraw").value);
- if(!amount||amount<=0){msg("withdrawMsg","একটি ডেমো পরিমাণ লিখুন।");return;}
+
+ if(!amount||amount<=0){
+  msg("withdrawMsg","একটি ডেমো পরিমাণ লিখুন।");
+  return;
+ }
+
  msg("withdrawMsg","এটি শুধু ডেমো অনুরোধ। কোনো টাকা উত্তোলন হবে না।");
  document.getElementById("demoWithdraw").value="";
 }
 
+/* পাঁচটি ডেমো গেম */
+
 function openGame(game){
- activeGame=game;
  const panel=document.getElementById("gamePanel");
  const title=document.getElementById("gameTitle");
  const controls=document.getElementById("gameControls");
  const result=document.getElementById("gameResult");
- panel.classList.remove("hidden");
- result.textContent="খেলা শুরু করুন";
+
  const configs={
-  wingo:{title:"🔴🟢 Win Go ডেমো",html:'<p>একটি রং বেছে নিন:</p><button onclick="playColor(\\'লাল\\')">লাল</button><button class="secondary" onclick="playColor(\\'সবুজ\\')">সবুজ</button>'},
-  k3:{title:"🎲 K3 ডেমো",html:'<p>তিনটি পাশার ফল দেখুন।</p><button onclick="playK3()">ডেমো ফল দেখুন</button>'},
-  "5d":{title:"🔢 5D ডেমো",html:'<p>পাঁচ অঙ্কের একটি র‍্যান্ডম সংখ্যা তৈরি করুন।</p><button onclick="play5D()">সংখ্যা তৈরি করুন</button>'},
-  trx:{title:"⚡ TRX WIN ডেমো",html:'<p>একটি র‍্যান্ডম নম্বর দেখুন।</p><button onclick="playTRX()">ফল দেখুন</button>'},
-  moto:{title:"🏍️ MotoRace ডেমো",html:'<p>ডেমো রেস চালু করুন।</p><button onclick="playMoto()">রেস শুরু করুন</button>'}
+  wingo:{
+   title:"🔴🟢 Win Go ডেমো",
+   html:`<p>একটি রং বেছে নিন:</p>
+   <button onclick="playColor('লাল')">লাল</button>
+   <button class="secondary" onclick="playColor('সবুজ')">সবুজ</button>`
+  },
+  k3:{
+   title:"🎲 K3 ডেমো",
+   html:`<p>তিনটি পাশার ফল দেখুন।</p>
+   <button onclick="playK3()">ডেমো ফল দেখুন</button>`
+  },
+  "5d":{
+   title:"🔢 5D ডেমো",
+   html:`<p>পাঁচ অঙ্কের র‍্যান্ডম সংখ্যা তৈরি করুন।</p>
+   <button onclick="play5D()">সংখ্যা তৈরি করুন</button>`
+  },
+  trx:{
+   title:"⚡ TRX WIN ডেমো",
+   html:`<p>একটি র‍্যান্ডম নম্বর দেখুন।</p>
+   <button onclick="playTRX()">ফল দেখুন</button>`
+  },
+  moto:{
+   title:"🏍️ MotoRace ডেমো",
+   html:`<p>ডেমো রেস চালু করুন।</p>
+   <button onclick="playMoto()">রেস শুরু করুন</button>`
+  }
  };
+
+ if(!configs[game])return;
+
  title.textContent=configs[game].title;
  controls.innerHTML=configs[game].html;
+ result.textContent="খেলা শুরু করুন";
+ panel.classList.remove("hidden");
  panel.scrollIntoView({behavior:"smooth"});
 }
-function closeGame(){document.getElementById("gamePanel").classList.add("hidden");}
-function showResult(t){document.getElementById("gameResult").textContent=t;}
+
+function closeGame(){
+ document.getElementById("gamePanel").classList.add("hidden");
+}
+
+function showResult(text){
+ document.getElementById("gameResult").textContent=text;
+}
 
 function playColor(choice){
- const result=Math.random()<.5?"লাল":"সবুজ";
+ const result=Math.random()<0.5?"লাল":"সবুজ";
  showResult("আপনার পছন্দ: "+choice+" | ডেমো ফল: "+result);
 }
+
 function playK3(){
- const a=()=>Math.floor(Math.random()*6)+1;
- showResult("ডেমো পাশার ফল: "+a()+" - "+a()+" - "+a());
+ const dice=()=>Math.floor(Math.random()*6)+1;
+ showResult("ডেমো পাশার ফল: "+dice()+" - "+dice()+" - "+dice());
 }
+
 function play5D(){
- let n="";
- for(let i=0;i<5;i++)n+=Math.floor(Math.random()*10);
- showResult("ডেমো সংখ্যা: "+n);
+ let number="";
+ for(let i=0;i<5;i++){
+  number+=Math.floor(Math.random()*10);
+ }
+ showResult("ডেমো সংখ্যা: "+number);
 }
+
 function playTRX(){
  showResult("ডেমো নম্বর: "+Math.floor(100000+Math.random()*900000));
 }
+
 function playMoto(){
- const racers=["🏍️ বাইক ১","🏍️ বাইক ২","🏍️ বাইক ৩","🏍️ বাইক ৪"];
- const winner= racers[Math.floor(Math.random()*racers.length)];
- showResult("ডেমো রেস শেষ! বিজয়ী: "+winner);
+ const racers=["বাইক ১","বাইক ২","বাইক ৩","বাইক ৪"];
+ const winner=racers[Math.floor(Math.random()*racers.length)];
+ showResult("ডেমো রেস শেষ! বিজয়ী: 🏍️ "+winner);
 }
 </script>
 </body>
