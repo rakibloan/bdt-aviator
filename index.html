@@ -1,518 +1,333 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071426">
-<title>BDT Aviator — Virtual Demo</title>
+<title>Royal Invest BD</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:#fff;font-family:Arial,sans-serif;padding:14px}
-.app,#login{max-width:450px;margin:20px auto}
-header{text-align:center;padding:14px;color:#39e58c;font-size:28px;font-weight:bold}
-.card{background:#172d48;padding:16px;border-radius:13px;margin:12px 0}
-.balance,.stat{font-size:27px;color:#39e58c;font-weight:bold;text-align:center}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-button{border:0;border-radius:9px;padding:12px;background:#20c978;color:#062316;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-nav button{background:#294461;color:#fff}
-button.active{background:#20c978;color:#062316}
-.adminBtn{background:#f4b83e;color:#172d48}
-input{width:100%;padding:13px;margin:8px 0;background:#071426;border:1px solid #45617d;color:#fff;border-radius:8px}
+body{margin:0;background:#f2f5fb;color:#17233d;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#102d70,#1769ee);color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:13px}
+main{max-width:850px;margin:18px auto;padding:0 12px}
+.card{background:white;border-radius:14px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #142b5010}
+h2{font-size:19px;margin:0 0 13px}
+h3{margin:8px 0}
+input,button,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #d7dfed;font-size:15px}
+button{background:#1769ee;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#e9efff;color:#174aab}
+button.danger{background:#c73535}
+.small{font-size:12px;color:#64748b}
+.notice{background:#fff4d8;color:#7a4a00;padding:12px;border-radius:9px;font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.game{border:1px solid #e1e8f4;border-radius:12px;padding:14px;text-align:center;background:#fbfcff}
+.logo{font-size:35px}
+.game button{margin-bottom:0}
 .hidden{display:none!important}
-small{color:#b3c8dc}
-#login h2{text-align:center;color:#39e58c}
-#login button{width:100%;margin-top:8px}
-.linkbtn{background:#294461;color:#fff}
-.logout{background:#d94b4b;color:#fff;width:100%;margin-top:10px}
-.game{height:240px;position:relative;background:linear-gradient(#163858,#071426);border-radius:14px;text-align:center;padding-top:35px;overflow:hidden}
-#multi{font-size:42px;color:#39e58c;font-weight:bold}
-#plane{position:absolute;left:10%;bottom:25px;font-size:40px;transition:left .1s linear,bottom .1s linear}
-.actions{display:flex;gap:10px;margin-top:12px}
-.actions button{flex:1}
-.cash{background:#f4b83e}
-.notice{font-size:12px;color:#ffc96b;line-height:1.6}
-.userRow{background:#0d2036;padding:12px;border-radius:9px;margin:9px 0;overflow-wrap:anywhere}
-.userRow small{display:block;margin-top:6px}
-.item{padding:9px 0;border-bottom:1px solid #34506c}
-.refresh{width:100%;margin-top:10px}
-.demoNumber{background:#0d2036;border:1px dashed #f4b83e;border-radius:9px;padding:12px;margin:10px 0;text-align:center}
-.demoNumber strong{display:block;font-size:22px;color:#39e58c;margin-top:5px;letter-spacing:1px}
-.autoTag{display:inline-block;background:#174f3b;color:#8fffc0;border-radius:20px;padding:5px 11px;font-size:12px;margin:8px 0}
+.result{font-size:25px;font-weight:bold;text-align:center;padding:15px;background:#edf3ff;border-radius:10px;margin-top:10px}
+a{color:#1769ee;word-break:break-all}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.game{padding:10px}}
 </style>
 </head>
 <body>
+<header>
+<h1>Royal Invest BD</h1>
+<p>সদস্য ড্যাশবোর্ড ও ফ্রি ডেমো গেম</p>
+</header>
+<main>
 
-<div id="login" class="card">
-  <h2>✈ BDT AVIATOR</h2>
-  <div id="loginForm">
-    <p>ফোন নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন</p>
-    <input id="phone" type="tel" placeholder="মোবাইল নম্বর: 01XXXXXXXXX" autocomplete="tel">
-    <input id="password" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password">
-    <button onclick="loginUser()">লগইন করুন</button>
-    <button class="linkbtn" onclick="showRegister()">নতুন অ্যাকাউন্ট খুলুন</button>
-  </div>
-  <div id="registerForm" class="hidden">
-    <h3>নতুন অ্যাকাউন্ট তৈরি</h3>
-    <input id="regPhone" type="tel" placeholder="মোবাইল নম্বর: 01XXXXXXXXX" autocomplete="tel">
-    <input id="regPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="new-password">
-    <input id="regPass2" type="password" placeholder="পাসওয়ার্ড আবার লিখুন" autocomplete="new-password">
-    <button onclick="registerUser()">অ্যাকাউন্ট তৈরি করুন</button>
-    <button class="linkbtn" onclick="showLogin()">লগইন পেজে ফিরে যান</button>
-  </div>
-  <p id="loginMsg"></p>
-  <p class="notice">অ্যাকাউন্ট: ফোন নম্বর যাচাই করা হয়। বাস্তব লেনদেন হয়।</p>
+<section id="authBox" class="card">
+<h2>সদস্য লগইন</h2>
+<input id="email" type="email" placeholder="ইমেইল">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<button onclick="login()">লগইন</button>
+<hr>
+<h3>নতুন অ্যাকাউন্ট খুলুন</h3>
+<input id="regName" placeholder="আপনার নাম">
+<input id="regEmail" type="email" placeholder="ইমেইল">
+<input id="regPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+<button class="secondary" onclick="register()">রেজিস্ট্রেশন</button>
+<button class="secondary" onclick="resetPassword()">পাসওয়ার্ড ভুলে গেছেন?</button>
+<p id="authMsg" class="small"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>সদস্য ড্যাশবোর্ড</h2>
+<p>স্বাগতম, <b id="memberName"></b></p>
+<p>অ্যাকাউন্ট ইমেইল: <b id="memberEmail"></b></p>
+<p>সদস্য পরিচিতি কোড: <b id="memberCode"></b></p>
+<p class="small">আপনার রেফারেল লিংক:</p>
+<p id="refLink"></p>
+<button class="secondary" onclick="copyReferral()">লিংক কপি করুন</button>
+<button class="danger" onclick="logout()">লগআউট</button>
 </div>
 
-<div class="app hidden" id="mainApp">
-  <header>✈ BDT AVIATOR</header>
-  <div class="card">
-    <small>অ্যাকাউন্ট নির্বাচন করুন</small>
-    <div class="actions" style="margin:10px 0">
-      <button id="demoAccountBtn" onclick="switchAccount('demo')">ডেমো অ্যাকাউন্ট</button>
-      <button id="realAccountBtn" class="cash" onclick="switchAccount('real')">আসল অ্যাকাউন্ট</button>
-    </div>
-    <small id="accountLabel">ডেমো অ্যাকাউন্টের ভার্চুয়াল ব্যালেন্স</small>
-    <div class="balance" id="balance">৳ 10,000.00</div>
-    <small id="userPhone"></small>
-    <button class="logout" onclick="logout()">লগআউট</button>
-  </div>
-
-  <nav>
-    <button id="ngame" class="active" onclick="page('game')">গেম</button>
-    <button id="nwallet" onclick="page('wallet')">Deposit</button>
-    <button id="nwithdraw" onclick="page('withdraw')">Withdraw</button>
-    <button id="adminNav" class="adminBtn hidden" onclick="page('admin')">Admin</button>
-  </nav>
-
-  <section id="game" class="card">
-    <div class="game">
-      <div id="multi">1.00x</div>
-      <p id="status">অটো রাউন্ড শুরু হচ্ছে...</p>
-      <div id="plane">✈️</div>
-    </div>
-    <div style="text-align:center"><span class="autoTag" id="autoTag">AUTO PLAY চালু</span></div>
-    <label for="bet">PLAY-এর জন্য ভার্চুয়াল কয়েন</label>
-    <input id="bet" type="number" value="10" min="10" step="1">
-    <div class="actions">
-      <button onclick="start()">▶ PLAY</button>
-      <button class="cash" id="cash" onclick="cashout()" disabled>CASH OUT</button>
-    </div>
-    <p id="msg"></p>
-    <p class="notice" id="gameNotice">অটো ফ্লাইট শুধু অ্যানিমেশন—এতে কোনো কয়েন কাটা বা যোগ হয় না। PLAY চাপলে ভার্চুয়াল কয়েন দিয়ে আলাদা ডেমো রাউন্ড শুরু হবে। কোনো বাস্তব টাকা, বাজি বা পেমেন্ট নেই।</p>
-  </section>
-
-  <section id="wallet" class="card hidden">
-    <h3>💰Deposit</h3>
-    <label for="dep"> পরিমাণ</label>
-    <input id="dep" type="number" placeholder="পরিমাণ লিখুন" min="10">
-    <div class="demoNumber">
-      <small>Rocket নম্বর — প্রদর্শন, পেমেন্টের জন্য সেনমানি করো</small>
-      <strong>01880890459</strong>
-    </div>
-    <p class="notice">এটি শুধু আসল পেজ। এই নম্বরে টাকা পাঠাবেন। ডিপোজিট বা পেমেন্ট গ্রহণ করা হয়।</p>
-    <label for="transactionId">রেফারেন্স (ঐচ্ছিক)</label>
-    <input id="transactionId" type="text" placeholder="রেফারেন্স লিখুন" maxlength="80">
-    <button onclick="deposit()">অনুরোধ যোগ করুন</button>
-    <p class="notice">অনুরোধটি শুধু এই ব্রাউজার সেশনের ইতিহাসে দেখাবে; ব্যালেন্সে টাকা যোগ হবে।</p>
-  </section>
-
-  <section id="withdraw" class="card hidden">
-    <h3>💸 Withdraw</h3>
-    <p class="notice">এটি শুধু ভার্চুয়াল ব্যালেন্সের ডেমো হিসাব। বাস্তব টাকা পাঠানো বা উত্তোলন হয়।</p>
-    <input id="wd" type="number" placeholder="ভার্চুয়াল পরিমাণ">
-    <button onclick="withdraw()">উত্তলোন করো</button>
-  </section>
-
-  <section id="admin" class="card hidden">
-    <h3>🛡 Admin Dashboard</h3>
-    <p id="adminStatus" class="notice">Admin যাচাই হচ্ছে...</p>
-    <p>মোট ইউজার প্রোফাইল</p>
-    <div class="stat" id="totalUsers">0</div>
-    <p>ইউজার তালিকা</p>
-    <div id="userList">তথ্য লোড হচ্ছে...</div>
-    <button class="refresh" onclick="loadUsers()">তালিকা রিফ্রেশ</button>
-    <p class="notice">এখানে Firestore-এ থাকা ইউজার প্রোফাইল দেখা যায়; Firebase Authentication-এর সব অ্যাকাউন্ট নয়।</p>
-  </section>
-
-  <div class="card">
-    <h3>📜 ডেমো ইতিহাস</h3>
-    <div id="history">এখনো কোনো ডেমো কার্যক্রম নেই</div>
-  </div>
-  <p class="notice" style="text-align:center">DEMO ONLY • কোনো বাস্তব টাকা জমা, বাজি বা উত্তোলন হয়। ভার্চুয়াল ব্যালেন্স রিফ্রেশ/লগআউটে রিসেট হবে।</p>
+<div class="card">
+<h2>ডেমো গেম</h2>
+<p class="small">সব গেম বিনামূল্যে। কোনো টাকা, বাজি, পুরস্কার বা নগদ উত্তোলন নেই।</p>
+<div class="grid">
+<div class="game"><div class="logo">🔴🟢</div><h3>Win Go</h3><button onclick="openGame('wingo')">খেলুন</button></div>
+<div class="game"><div class="logo">🎲</div><h3>K3</h3><button onclick="openGame('k3')">খেলুন</button></div>
+<div class="game"><div class="logo">🔢</div><h3>5D</h3><button onclick="openGame('5d')">খেলুন</button></div>
+<div class="game"><div class="logo">⚡</div><h3>TRX WIN</h3><button onclick="openGame('trx')">খেলুন</button></div>
+<div class="game"><div class="logo">🏍️</div><h3>MotoRace</h3><button onclick="openGame('moto')">খেলুন</button></div>
+</div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<div id="gamePanel" class="card hidden">
+<h2 id="gameTitle">ডেমো গেম</h2>
+<div id="gameControls"></div>
+<div id="gameResult" class="result">খেলা শুরু করুন</div>
+<button class="secondary" onclick="closeGame()">গেম বন্ধ করুন</button>
+</div>
+
+<div class="card">
+<h2>ডেমো ডিপোজিট ফর্ম</h2>
+<div class="notice">
+এটি শুধু ওয়েবসাইটের নমুনা ফর্ম। এখানে কোনো বাস্তব টাকা পাঠাবেন না। Rocket নম্বরটি প্রদর্শনের জন্য দেওয়া হয়েছে; এই ফর্ম কোনো পেমেন্ট গ্রহণ বা যাচাই করে না।
+</div>
+<label>পরিমাণ লিখুন</label>
+<input id="demoAmount" type="number" min="1" placeholder="পরিমাণ লিখুন">
+<p><b>আমার Rocket নম্বর: 01961746587</b></p>
+<label>Transaction ID দিন</label>
+<input id="demoTxn" placeholder="ডেমো Transaction ID লিখুন">
+<button onclick="demoDeposit()">ডেমো আবেদন জমা দিন</button>
+<p id="depositMsg" class="small"></p>
+</div>
+
+<div class="card">
+<h2>ডেমো উত্তোলন</h2>
+<p class="small">এখানে কোনো বাস্তব টাকা বা পেমেন্ট উত্তোলন করা হয় না।</p>
+<input id="demoWithdraw" type="number" min="1" placeholder="ডেমো পরিমাণ">
+<button class="secondary" onclick="demoWithdrawRequest()">ডেমো অনুরোধ</button>
+<p id="withdrawMsg" class="small"></p>
+</div>
+
+<div class="card">
+<h2>ঘোষণা</h2>
+<div id="announcements">কোনো ঘোষণা নেই।</div>
+</div>
+
+<div id="adminPanel" class="card hidden">
+<h2>অ্যাডমিন ড্যাশবোর্ড</h2>
+<p class="small">অ্যাডমিন সুবিধা</p>
+<h3>সদস্য তালিকা</h3>
+<button class="secondary" onclick="loadMembers()">সদস্য তালিকা দেখুন</button>
+<div id="memberList"></div>
+<hr>
+<h3>নতুন ঘোষণা</h3>
+<input id="announcementText" placeholder="ঘোষণার লেখা">
+<button onclick="postAnnouncement()">ঘোষণা প্রকাশ করুন</button>
+<div id="adminMsg" class="small"></div>
+</div>
+</section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAEdPrjEP0y-q5dSOmFHmkd3Oq0EcfoRN0",
-  authDomain: "bdt-aviator-4cf7f.firebaseapp.com",
-  projectId: "bdt-aviator-4cf7f",
-  storageBucket: "bdt-aviator-4cf7f.firebasestorage.app",
-  messagingSenderId: "107565436067",
-  appId: "1:107565436067:web:c97c254a98b438ddffc316",
-  measurementId: "G-9J8CB53HTS"
+const firebaseConfig={
+ apiKey:"AIzaSyC203hF2Zo53VY1RKxI69xuFK52Fgsgx-M",
+ authDomain:"royal-invest-bd.firebaseapp.com",
+ projectId:"royal-invest-bd",
+ storageBucket:"royal-invest-bd.firebasestorage.app",
+ messagingSenderId:"638820779582",
+ appId:"1:638820779582:web:89ec75d1308178e780f36f",
+ measurementId:"G-15P53J2CMP"
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const el = id => document.getElementById(id);
+const auth=firebase.auth();
+const db=firebase.firestore();
+let currentUser=null;
+let isAdmin=false;
+let activeGame="";
 
-let balance = 10000;
-let accountMode = "demo";
-let running = false;
-let autoMode = false;
-let roundType = "auto";
-let multiplier = 1;
-let timer = null;
-let nextRoundTimer = null;
-let currentBet = 0;
+function msg(id,text){document.getElementById(id).textContent=text;}
 
-function normalizePhone(value) {
-  const p = value.replace(/[\s-]/g, "");
-  if (/^01[3-9]\d{8}$/.test(p)) return "+88" + p;
-  if (/^8801[3-9]\d{8}$/.test(p)) return "+" + p;
-  if (/^\+8801[3-9]\d{8}$/.test(p)) return p;
-  return null;
-}
-function phoneEmail(phone) { return phone.replace(/\D/g, "") + "@bdtaviator.app"; }
-function message(t) { el("loginMsg").textContent = t; }
-function showRegister() {
-  el("loginForm").classList.add("hidden");
-  el("registerForm").classList.remove("hidden");
-  message("");
-}
-function showLogin() {
-  el("loginForm").classList.remove("hidden");
-  el("registerForm").classList.add("hidden");
-  message("");
+async function register(){
+ const name=document.getElementById("regName").value.trim();
+ const email=document.getElementById("regEmail").value.trim();
+ const pass=document.getElementById("regPass").value;
+ if(!name||!email||pass.length<6){msg("authMsg","নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");return;}
+ try{
+  const cred=await auth.createUserWithEmailAndPassword(email,pass);
+  await cred.user.updateProfile({displayName:name});
+  await db.collection("members").doc(cred.user.uid).set({
+   uid:cred.user.uid,name:name,email:email,
+   memberCode:makeCode(),createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  msg("authMsg","অ্যাকাউন্ট তৈরি হয়েছে।");
+ }catch(e){msg("authMsg",e.message);}
 }
 
-async function registerUser() {
-  const phone = normalizePhone(el("regPhone").value);
-  const pass = el("regPass").value;
-  const pass2 = el("regPass2").value;
-  if (!phone) return message("সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন।");
-  if (pass.length < 6) return message("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে।");
-  if (pass !== pass2) return message("দুটি পাসওয়ার্ড মিলছে না।");
-  try {
-    message("অ্যাকাউন্ট তৈরি হচ্ছে...");
-    await auth.createUserWithEmailAndPassword(phoneEmail(phone), pass);
-    message("অ্যাকাউন্ট তৈরি সফল হয়েছে!");
-  } catch (error) {
-    console.error(error);
-    message(error.code === "auth/email-already-in-use"
-      ? "এই নম্বর দিয়ে আগে অ্যাকাউন্ট খোলা হয়েছে। লগইন করুন।"
-      : "অ্যাকাউন্ট তৈরি হয়নি: " + error.message);
-  }
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const pass=document.getElementById("password").value;
+ try{await auth.signInWithEmailAndPassword(email,pass);}
+ catch(e){msg("authMsg",e.message);}
 }
 
-async function loginUser() {
-  const phone = normalizePhone(el("phone").value);
-  const pass = el("password").value;
-  if (!phone) return message("সঠিক মোবাইল নম্বর লিখুন।");
-  if (!pass) return message("পাসওয়ার্ড লিখুন।");
-  try {
-    message("লগইন হচ্ছে...");
-    await auth.signInWithEmailAndPassword(phoneEmail(phone), pass);
-  } catch (error) {
-    console.error(error);
-    message("লগইন হয়নি: " + error.message);
-  }
+async function resetPassword(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){msg("authMsg","আগে ইমেইল লিখুন।");return;}
+ try{await auth.sendPasswordResetEmail(email);msg("authMsg","পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে।");}
+ catch(e){msg("authMsg",e.message);}
 }
 
-async function ensureUserProfile(user) {
-  const ref = db.collection("users").doc(user.uid);
-  const snap = await ref.get();
-  if (!snap.exists) {
-    const digits = user.email.split("@")[0];
-    await ref.set({
-      phone: "+" + digits,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      demoBalance: 10000
-    });
-  }
-}
+function makeCode(){return Math.random().toString(36).substring(2,10).toUpperCase();}
 
-async function checkAdmin(user) {
-  try {
-    const snap = await db.collection("admins").doc(user.uid).get();
-    if (!snap.exists) {
-      el("adminStatus").textContent = "Admin Document পাওয়া যায়নি।";
-      el("adminNav").classList.add("hidden");
-      return false;
-    }
-    const data = snap.data();
-    if (data.admin !== true) {
-      el("adminStatus").textContent = "admin ফিল্ড Boolean true নয়।";
-      el("adminNav").classList.add("hidden");
-      return false;
-    }
-    el("adminNav").classList.remove("hidden");
-    el("adminStatus").textContent = "Admin অনুমতি সফল হয়েছে।";
-    return true;
-  } catch (error) {
-    console.error("Admin Error:", error);
-    el("adminStatus").textContent = "Admin Error: " + error.code + " | " + error.message;
-    el("adminNav").classList.add("hidden");
-    return false;
-  }
-}
-
-auth.onAuthStateChanged(async user => {
-  stopAllRounds();
-  if (!user) {
-    el("mainApp").classList.add("hidden");
-    el("login").classList.remove("hidden");
-    el("adminNav").classList.add("hidden");
-    return;
-  }
-  el("login").classList.add("hidden");
-  el("mainApp").classList.remove("hidden");
-  const digits = user.email.split("@")[0];
-  el("userPhone").textContent = "লগইন: " + digits;
-  try {
-    await ensureUserProfile(user);
-    const isAdmin = await checkAdmin(user);
-    if (isAdmin) await loadUsers();
-  } catch (error) {
-    console.error(error);
-    alert("Firestore সমস্যা: " + error.code + " | " + error.message);
-  }
-  startAutoPlay();
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ if(!user){
+  document.getElementById("authBox").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  return;
+ }
+ document.getElementById("authBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ await loadProfile(user);
+ await loadAnnouncements();
 });
 
-function stopAllRounds() {
-  if (timer) clearInterval(timer);
-  if (nextRoundTimer) clearTimeout(nextRoundTimer);
-  timer = null;
-  nextRoundTimer = null;
-  running = false;
-  autoMode = false;
-  el("cash").disabled = true;
-}
-async function logout() {
-  stopAllRounds();
-  await auth.signOut();
-}
-
-async function loadUsers() {
-  const user = auth.currentUser;
-  if (!user) return;
-  const allowed = await checkAdmin(user);
-  if (!allowed) {
-    el("userList").textContent = "Admin অনুমতি নেই।";
-    return;
-  }
-  el("userList").textContent = "তথ্য লোড হচ্ছে...";
-  try {
-    const result = await db.collection("users").get();
-    el("totalUsers").textContent = result.size;
-    el("userList").textContent = "";
-    if (result.empty) {
-      el("userList").textContent = "এখনো কোনো ইউজার প্রোফাইল নেই।";
-      return;
-    }
-    result.docs.forEach((doc, index) => {
-      const data = doc.data();
-      const row = document.createElement("div");
-      row.className = "userRow";
-      const title = document.createElement("strong");
-      title.textContent = (index + 1) + ". " + (data.phone || "নম্বর নেই");
-      const bal = document.createElement("small");
-      bal.textContent = "প্রাথমিক ভার্চুয়াল ব্যালেন্স: " + Number(data.demoBalance || 0).toLocaleString("en-US");
-      const date = document.createElement("small");
-      date.textContent = "নিবন্ধন: " + (data.createdAt && data.createdAt.toDate
-        ? data.createdAt.toDate().toLocaleString("bn-BD")
-        : "তারিখ পাওয়া যায়নি");
-      row.append(title, bal, date);
-      el("userList").appendChild(row);
-    });
-  } catch (error) {
-    console.error(error);
-    el("userList").textContent = "তথ্য পাওয়া যায়নি: " + error.code + " | " + error.message;
-  }
-}
-
-function page(p) {
-  ["game", "wallet", "withdraw", "admin"].forEach(x => {
-    el(x).classList.toggle("hidden", x !== p);
-    const nav = el("n" + x);
-    if (nav) nav.classList.toggle("active", x === p);
+async function loadProfile(user){
+ const ref=db.collection("members").doc(user.uid);
+ let snap=await ref.get();
+ if(!snap.exists){
+  await ref.set({
+   uid:user.uid,name:user.displayName||"সদস্য",email:user.email,
+   memberCode:makeCode(),createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
-  if (p === "admin") loadUsers();
+  snap=await ref.get();
+ }
+ const data=snap.data()||{};
+ document.getElementById("memberName").textContent=data.name||user.displayName||"সদস্য";
+ document.getElementById("memberEmail").textContent=user.email||"";
+ document.getElementById("memberCode").textContent=data.memberCode||"";
+ document.getElementById("refLink").textContent=location.href.split("?")[0]+"?ref="+(data.memberCode||"");
+ try{
+  const adminDoc=await db.collection("admins").doc(user.uid).get();
+  isAdmin=adminDoc.exists&&adminDoc.data().admin===true;
+  document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+ }catch(e){isAdmin=false;}
 }
 
-function money(n) { return "৳ " + n.toFixed(2); }
-function update() {
-  el("balance").textContent = accountMode === "real" ? "৳ 0.00" : money(balance);
-  el("accountLabel").textContent = accountMode === "real"
-    ? "আসল অ্যাকাউন্ট — প্রদর্শনী ব্যালেন্স"
-    : "ডেমো অ্যাকাউন্টের ভার্চুয়াল ব্যালেন্স";
-  el("demoAccountBtn").classList.toggle("active", accountMode === "demo");
-  el("realAccountBtn").classList.toggle("active", accountMode === "real");
-  el("bet").disabled = accountMode === "real";
-  el("cash").disabled = accountMode === "real" || !running || roundType !== "manual";
-  el("gameNotice").textContent = accountMode === "real"
-    ? "আসল অ্যাকাউন্টে ব্যালেন্স ৳ 0.00। এটি শুধু প্রদর্শনী; এখানে কোনো বাস্তব টাকা, বাজি, ডিপোজিট, উত্তোলন বা জেতার ব্যবস্থা আছে।"
-    : "অটো ফ্লাইট শুধু অ্যানিমেশন—এতে কোনো কয়েন কাটা বা যোগ হয় না। PLAY চাপলে ভার্চুয়াল কয়েন দিয়ে আলাদা ডেমো রাউন্ড শুরু হবে। কোনো বাস্তব টাকা বা পেমেন্ট নেই।";
-}
-function switchAccount(mode) {
-  if (running && timer) {
-    clearInterval(timer);
-    timer = null;
-    running = false;
-  }
-  if (nextRoundTimer) {
-    clearTimeout(nextRoundTimer);
-    nextRoundTimer = null;
-  }
-  accountMode = mode;
-  el("status").textContent = mode === "real" ? "আসল অ্যাকাউন্ট — শুধু প্রদর্শনী" : "ডেমো অ্যাকাউন্ট";
-  el("msg").textContent = "";
-  el("cash").disabled = true;
-  update();
-  if (autoMode && auth.currentUser) {
-    if (mode === "demo") animateRound("auto");
-    else {
-      el("status").textContent = "আসল অ্যাকাউন্ট — অটো অ্যানিমেশন";
-      animateRound("preview");
-    }
-  }
-}
-function log(t) {
-  if (el("history").textContent === "এখনো কোনো ডেমো কার্যক্রম নেই") el("history").textContent = "";
-  const d = document.createElement("div");
-  d.className = "item";
-  d.textContent = t;
-  el("history").prepend(d);
-}
-function resetPlane() {
-  el("multi").textContent = "1.00x";
-  el("plane").style.left = "10%";
-  el("plane").style.bottom = "25px";
-}
-function animateRound(type) {
-  if (running) return;
-  running = true;
-  roundType = type;
-  multiplier = 1;
-  resetPlane();
-  el("status").textContent = type === "auto" ? "অটো ফ্লাইট চলছে" :
-    (type === "preview" ? "আসল অ্যাকাউন্ট — শুধু অ্যানিমেশন" : "PLAY রাউন্ড চলছে");
-  el("msg").textContent = "";
-  el("cash").disabled = type !== "manual";
-  // প্রতিটি ডেমো রাউন্ডে 5x থেকে 50x-এর মধ্যে আলাদা ক্র্যাশ পয়েন্ট
-  const crash = 5 + Math.random() * 45;
-  const startTime = Date.now();
-  timer = setInterval(() => {
-    multiplier = Math.min(Math.exp((Date.now() - startTime) / 10000), crash);
-    el("multi").textContent = multiplier.toFixed(2) + "x";
-    el("plane").style.left = Math.min(10 + multiplier * 10, 78) + "%";
-    el("plane").style.bottom = Math.min(25 + multiplier * 12, 170) + "px";
-    if (multiplier >= crash) {
-      clearInterval(timer);
-      timer = null;
-      running = false;
-      el("cash").disabled = true;
-      el("status").textContent = "রাউন্ড শেষ";
-      if (type === "manual") {
-        el("msg").textContent = "এই ডেমো রাউন্ডে ভার্চুয়াল কয়েন ব্যবহার হয়েছে।";
-        log("PLAY ডেমো রাউন্ড শেষ — " + money(currentBet) + " ভার্চুয়াল কয়েন");
-      } else if (type === "preview") {
-        el("msg").textContent = "শুধু প্রদর্শনী — ব্যালেন্স ৳ 0.00 অপরিবর্তিত।";
-      }
-      if (autoMode) {
-        el("status").textContent = "নতুন অটো রাউন্ড শুরু হচ্ছে...";
-        nextRoundTimer = setTimeout(() => {
-          nextRoundTimer = null;
-          if (autoMode && auth.currentUser) animateRound(accountMode === "real" ? "preview" : "auto");
-        }, 2000);
-      }
-    }
-  }, 100);
-}
-function startAutoPlay() {
-  if (!auth.currentUser) return;
-  autoMode = true;
-  el("autoTag").textContent = "AUTO PLAY চালু";
-  if (!running) animateRound(accountMode === "real" ? "preview" : "auto");
-}
-function start() {
-  if (accountMode === "real") {
-    if (running) return alert("অ্যানিমেশন চলছে।");
-    if (nextRoundTimer) {
-      clearTimeout(nextRoundTimer);
-      nextRoundTimer = null;
-    }
-    animateRound("preview");
-    return;
-  }
-  if (running) {
-    if (roundType === "auto") {
-      clearInterval(timer);
-      timer = null;
-      running = false;
-    } else {
-      return alert("PLAY রাউন্ড ইতিমধ্যে চলছে।");
-    }
-  }
-  if (nextRoundTimer) {
-    clearTimeout(nextRoundTimer);
-    nextRoundTimer = null;
-  }
-  const n = Number(el("bet").value);
-  if (!Number.isFinite(n) || n < 10 || n > balance) {
-    if (autoMode) animateRound("auto");
-    return alert("সঠিক ভার্চুয়াল কয়েনের পরিমাণ লিখুন।");
-  }
-  balance -= n;
-  update();
-  currentBet = n;
-  animateRound("manual");
-}
-function cashout() {
-  if (!running || roundType !== "manual") return;
-  clearInterval(timer);
-  timer = null;
-  running = false;
-  const win = currentBet * multiplier;
-  balance += win;
-  update();
-  el("cash").disabled = true;
-  el("status").textContent = "ডেমো Cash Out!";
-  el("msg").textContent = "ভার্চুয়াল কয়েন ফেরত: " + money(win);
-  log("ডেমো Cash Out " + multiplier.toFixed(2) + "x — " + money(win));
-  if (autoMode) {
-    nextRoundTimer = setTimeout(() => {
-      nextRoundTimer = null;
-      if (autoMode && auth.currentUser) animateRound(accountMode === "real" ? "preview" : "auto");
-    }, 2000);
-  }
-}
-function deposit() {
-  const n = Number(el("dep").value);
-  const ref = el("transactionId").value.trim();
-  if (!Number.isFinite(n) || n < 10) return alert("সঠিক ডেমো পরিমাণ লিখুন।");
-  log("Demo Deposit Request — " + money(n) + (ref ? " | নমুনা রেফারেন্স: " + ref : ""));
-  el("dep").value = "";
-  el("transactionId").value = "";
-  alert("ডেমো অনুরোধ ইতিহাসে যোগ হয়েছে। কোনো বাস্তব পেমেন্ট বা ব্যালেন্স পরিবর্তন হয়নি।");
-}
-function withdraw() {
-  const n = Number(el("wd").value);
-  if (!Number.isFinite(n) || n < 10 || n > balance) return alert("সঠিক ভার্চুয়াল পরিমাণ লিখুন।");
-  balance -= n;
-  update();
-  log("Demo balance adjustment — " + money(n) + " ভার্চুয়াল কয়েন বাদ");
-  el("wd").value = "";
-  alert("শুধু ডেমো ভার্চুয়াল ব্যালেন্স আপডেট হয়েছে। বাস্তব টাকা পাঠানো হয়নি।");
+function copyReferral(){
+ const t=document.getElementById("refLink").textContent;
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert("লিংক কপি হয়েছে"));}
+ else{alert(t);}
 }
 
-update();
+async function logout(){await auth.signOut();}
+
+async function loadAnnouncements(){
+ const box=document.getElementById("announcements");
+ try{
+  const snap=await db.collection("announcements").orderBy("createdAt","desc").limit(20).get();
+  if(snap.empty){box.textContent="কোনো ঘোষণা নেই।";return;}
+  box.innerHTML="";
+  snap.forEach(doc=>{
+   const p=document.createElement("p");
+   p.textContent=doc.data().text||"";
+   box.appendChild(p);
+  });
+ }catch(e){box.textContent="ঘোষণা লোড করা যায়নি।";}
+}
+
+async function postAnnouncement(){
+ if(!isAdmin)return;
+ const value=document.getElementById("announcementText").value.trim();
+ if(!value){msg("adminMsg","ঘোষণা লিখুন।");return;}
+ try{
+  await db.collection("announcements").add({
+   text:value,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  document.getElementById("announcementText").value="";
+  msg("adminMsg","ঘোষণা প্রকাশ হয়েছে।");
+  await loadAnnouncements();
+ }catch(e){msg("adminMsg",e.message);}
+}
+
+async function loadMembers(){
+ if(!isAdmin)return;
+ const box=document.getElementById("memberList");
+ box.textContent="লোড হচ্ছে...";
+ try{
+  const snap=await db.collection("members").limit(100).get();
+  box.innerHTML="";
+  if(snap.empty){box.textContent="কোনো সদস্য নেই।";return;}
+  snap.forEach(doc=>{
+   const d=doc.data();
+   const p=document.createElement("p");
+   p.textContent=(d.name||"নাম নেই")+" — "+(d.email||"");
+   box.appendChild(p);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+function demoDeposit(){
+ const amount=Number(document.getElementById("demoAmount").value);
+ const txn=document.getElementById("demoTxn").value.trim();
+ if(!amount||amount<=0||!txn){msg("depositMsg","ডেমো পরিমাণ ও Transaction ID লিখুন।");return;}
+ msg("depositMsg","ডেমো আবেদন দেখানো হয়েছে। কোনো টাকা পাঠানো বা পেমেন্ট যাচাই করা হয়নি।");
+ document.getElementById("demoAmount").value="";
+ document.getElementById("demoTxn").value="";
+}
+
+function demoWithdrawRequest(){
+ const amount=Number(document.getElementById("demoWithdraw").value);
+ if(!amount||amount<=0){msg("withdrawMsg","একটি ডেমো পরিমাণ লিখুন।");return;}
+ msg("withdrawMsg","এটি শুধু ডেমো অনুরোধ। কোনো টাকা উত্তোলন হবে না।");
+ document.getElementById("demoWithdraw").value="";
+}
+
+function openGame(game){
+ activeGame=game;
+ const panel=document.getElementById("gamePanel");
+ const title=document.getElementById("gameTitle");
+ const controls=document.getElementById("gameControls");
+ const result=document.getElementById("gameResult");
+ panel.classList.remove("hidden");
+ result.textContent="খেলা শুরু করুন";
+ const configs={
+  wingo:{title:"🔴🟢 Win Go ডেমো",html:'<p>একটি রং বেছে নিন:</p><button onclick="playColor(\\'লাল\\')">লাল</button><button class="secondary" onclick="playColor(\\'সবুজ\\')">সবুজ</button>'},
+  k3:{title:"🎲 K3 ডেমো",html:'<p>তিনটি পাশার ফল দেখুন।</p><button onclick="playK3()">ডেমো ফল দেখুন</button>'},
+  "5d":{title:"🔢 5D ডেমো",html:'<p>পাঁচ অঙ্কের একটি র‍্যান্ডম সংখ্যা তৈরি করুন।</p><button onclick="play5D()">সংখ্যা তৈরি করুন</button>'},
+  trx:{title:"⚡ TRX WIN ডেমো",html:'<p>একটি র‍্যান্ডম নম্বর দেখুন।</p><button onclick="playTRX()">ফল দেখুন</button>'},
+  moto:{title:"🏍️ MotoRace ডেমো",html:'<p>ডেমো রেস চালু করুন।</p><button onclick="playMoto()">রেস শুরু করুন</button>'}
+ };
+ title.textContent=configs[game].title;
+ controls.innerHTML=configs[game].html;
+ panel.scrollIntoView({behavior:"smooth"});
+}
+function closeGame(){document.getElementById("gamePanel").classList.add("hidden");}
+function showResult(t){document.getElementById("gameResult").textContent=t;}
+
+function playColor(choice){
+ const result=Math.random()<.5?"লাল":"সবুজ";
+ showResult("আপনার পছন্দ: "+choice+" | ডেমো ফল: "+result);
+}
+function playK3(){
+ const a=()=>Math.floor(Math.random()*6)+1;
+ showResult("ডেমো পাশার ফল: "+a()+" - "+a()+" - "+a());
+}
+function play5D(){
+ let n="";
+ for(let i=0;i<5;i++)n+=Math.floor(Math.random()*10);
+ showResult("ডেমো সংখ্যা: "+n);
+}
+function playTRX(){
+ showResult("ডেমো নম্বর: "+Math.floor(100000+Math.random()*900000));
+}
+function playMoto(){
+ const racers=["🏍️ বাইক ১","🏍️ বাইক ২","🏍️ বাইক ৩","🏍️ বাইক ৪"];
+ const winner= racers[Math.floor(Math.random()*racers.length)];
+ showResult("ডেমো রেস শেষ! বিজয়ী: "+winner);
+}
 </script>
 </body>
-  </html>
+</html>
